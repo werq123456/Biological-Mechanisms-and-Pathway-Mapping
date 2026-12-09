@@ -1,0 +1,241 @@
+{
+  "input_id": "synthetic-brief-v1",
+  "title": "Illustrative signaling map",
+  "subtitle": "Synthetic example • compartments and evidence-linked interactions",
+  "canvas": [
+    1100,
+    720
+  ],
+  "sources": [
+    {
+      "id": "brief",
+      "file": "examples/input.md",
+      "locator": "items 1–4",
+      "version": "synthetic-v1"
+    },
+    {
+      "id": "s1",
+      "file": "examples/input.md",
+      "locator": "item 1",
+      "version": "synthetic-v1",
+      "notes": "Signal A activates Receptor R"
+    },
+    {
+      "id": "s2",
+      "file": "examples/input.md",
+      "locator": "item 2",
+      "version": "synthetic-v1",
+      "notes": "Receptor R phosphorylates Effector B"
+    },
+    {
+      "id": "s3",
+      "file": "examples/input.md",
+      "locator": "item 3",
+      "version": "synthetic-v1",
+      "notes": "Effector B activates Response C; Response C inhibits Receptor R"
+    }
+  ],
+  "compartments": [
+    {
+      "id": "outside",
+      "label": "Extracellular space",
+      "box": [
+        30,
+        108,
+        1040,
+        115
+      ],
+      "fill": "#f3f7fc",
+      "evidence": [
+        "brief"
+      ]
+    },
+    {
+      "id": "cytosol",
+      "label": "Cytosol",
+      "box": [
+        30,
+        258,
+        1040,
+        330
+      ],
+      "fill": "#f5f8fa",
+      "evidence": [
+        "brief"
+      ]
+    },
+    {
+      "id": "membrane",
+      "label": "Membrane",
+      "box": [
+        30,
+        220,
+        1040,
+        38
+      ],
+      "radius": 5,
+      "fill": "#dce8ed",
+      "evidence": [
+        "brief"
+      ]
+    },
+    {
+      "id": "nucleus",
+      "label": "Nucleus",
+      "box": [
+        645,
+        310,
+        385,
+        247
+      ],
+      "fill": "#f0eafa",
+      "evidence": [
+        "brief"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "signal",
+      "label": "Signal A",
+      "kind": "ligand",
+      "at": [
+        325,
+        166
+      ],
+      "size": [
+        150,
+        45
+      ],
+      "compartment": "outside",
+      "evidence": [
+        "s1"
+      ]
+    },
+    {
+      "id": "receptor",
+      "label": "Receptor R",
+      "kind": "receptor",
+      "at": [
+        325,
+        239
+      ],
+      "size": [
+        156,
+        45
+      ],
+      "compartment": "membrane",
+      "evidence": [
+        "s1",
+        "s2"
+      ]
+    },
+    {
+      "id": "effector",
+      "label": "Effector B",
+      "kind": "protein",
+      "at": [
+        325,
+        397
+      ],
+      "size": [
+        156,
+        49
+      ],
+      "compartment": "cytosol",
+      "evidence": [
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "id": "response",
+      "label": "Response C",
+      "kind": "process",
+      "at": [
+        822,
+        397
+      ],
+      "size": [
+        156,
+        49
+      ],
+      "compartment": "nucleus",
+      "evidence": [
+        "s3"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "activation-receptor",
+      "from": "signal",
+      "to": "receptor",
+      "relation": "activation",
+      "evidence": [
+        "s1"
+      ]
+    },
+    {
+      "id": "phosphorylation",
+      "from": "receptor",
+      "to": "effector",
+      "relation": "phosphorylation",
+      "label": "phosphorylates",
+      "label_at": [
+        418,
+        327
+      ],
+      "evidence": [
+        "s2"
+      ]
+    },
+    {
+      "id": "activation-response",
+      "from": "effector",
+      "to": "response",
+      "relation": "activation",
+      "label": "activates",
+      "label_at": [
+        585,
+        381
+      ],
+      "evidence": [
+        "s3"
+      ]
+    },
+    {
+      "id": "feedback",
+      "from": "response",
+      "to": "receptor",
+      "relation": "inhibition",
+      "label": "inhibitory feedback",
+      "via": [
+        [
+          822,
+          502
+        ],
+        [
+          160,
+          502
+        ],
+        [
+          160,
+          239
+        ]
+      ],
+      "label_at": [
+        491,
+        529
+      ],
+      "feedback": true,
+      "evidence": [
+        "s3"
+      ]
+    }
+  ],
+  "legend_at": [
+    30,
+    639
+  ]
+}

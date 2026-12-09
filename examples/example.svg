@@ -1,0 +1,101 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1100" height="720" viewBox="0 0 1100 720" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">Illustrative signaling map</title>
+  <metadata>mechanism-pathway-mapping 1.0.0</metadata>
+  <g id="layer-compartments" inkscape:groupmode="layer" inkscape:label="Page and compartments">
+    <rect x="0" y="0" width="1100" height="720" fill="#ffffff" />
+    <g id="compartment-outside" data-evidence="brief">
+      <title>Extracellular space</title>
+      <rect x="30" y="108" width="1040" height="115" rx="12" fill="#f3f7fc" stroke="#b7c6d1" stroke-width="1" />
+      <text x="46" y="133" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="14" fill="#36516a" text-anchor="start" font-weight="700">Extracellular space</text>
+    </g>
+    <g id="compartment-cytosol" data-evidence="brief">
+      <title>Cytosol</title>
+      <rect x="30" y="258" width="1040" height="330" rx="12" fill="#f5f8fa" stroke="#b7c6d1" stroke-width="1" />
+      <text x="46" y="283" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="14" fill="#36516a" text-anchor="start" font-weight="700">Cytosol</text>
+    </g>
+    <g id="compartment-membrane" data-evidence="brief">
+      <title>Membrane</title>
+      <rect x="30" y="220" width="1040" height="38" rx="5" fill="#dce8ed" stroke="#b7c6d1" stroke-width="1" />
+      <text x="46" y="245" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="14" fill="#36516a" text-anchor="start" font-weight="700">Membrane</text>
+    </g>
+    <g id="compartment-nucleus" data-evidence="brief">
+      <title>Nucleus</title>
+      <rect x="645" y="310" width="385" height="247" rx="12" fill="#f0eafa" stroke="#b7c6d1" stroke-width="1" />
+      <text x="661" y="335" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="14" fill="#36516a" text-anchor="start" font-weight="700">Nucleus</text>
+    </g>
+  </g>
+  <g id="layer-interactions" inkscape:groupmode="layer" inkscape:label="Interactions">
+    <g id="edge-activation-receptor" data-evidence="s1" data-relation="activation" data-from="signal" data-to="receptor">
+      <title>activation-receptor</title>
+      <polyline points="325,188.5 325,216.5" fill="none" stroke="#17684f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <polygon points="325,216.5 319.84,204.5 330.16,204.5" fill="#17684f" />
+    </g>
+    <g id="edge-phosphorylation" data-evidence="s2" data-relation="phosphorylation" data-from="receptor" data-to="effector">
+      <title>phosphorylates</title>
+      <polyline points="325,261.5 325,357.2" fill="none" stroke="#775294" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline points="325,369.2 319.84,363.2 325,357.2 330.16,363.2 325,369.2" stroke="#775294" stroke-width="1.7" fill="#ffffff" />
+    </g>
+    <g id="edge-activation-response" data-evidence="s3" data-relation="activation" data-from="effector" data-to="response">
+      <title>activates</title>
+      <polyline points="403,397 744,397" fill="none" stroke="#17684f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <polygon points="744,397 732,402.16 732,391.84" fill="#17684f" />
+    </g>
+    <g id="edge-feedback" data-evidence="s3" data-relation="inhibition" data-from="response" data-to="receptor">
+      <title>inhibitory feedback</title>
+      <polyline points="822,421.5 822,502 160,502 160,239 243.7,239" fill="none" stroke="#a13c4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline points="243.7,244.16 243.7,233.84" fill="none" stroke="#a13c4a" stroke-width="2.2" stroke-linejoin="round" />
+    </g>
+  </g>
+  <g id="layer-entities" inkscape:groupmode="layer" inkscape:label="Entities">
+    <g id="node-signal" data-evidence="s1" data-kind="ligand">
+      <title>Signal A</title>
+      <rect x="250.0" y="143.5" width="150" height="45" rx="24" fill="#eef4df" stroke="#587238" stroke-width="1.7" />
+      <text x="325" y="171.0" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#182b3a" text-anchor="middle" font-weight="600">Signal A</text>
+    </g>
+    <g id="node-receptor" data-evidence="s1 s2" data-kind="receptor">
+      <title>Receptor R</title>
+      <rect x="247.0" y="216.5" width="156" height="45" rx="8" fill="#e4f5f5" stroke="#18717a" stroke-width="1.7" />
+      <text x="325" y="244.0" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#182b3a" text-anchor="middle" font-weight="600">Receptor R</text>
+    </g>
+    <g id="node-effector" data-evidence="s2 s3" data-kind="protein">
+      <title>Effector B</title>
+      <rect x="247.0" y="372.5" width="156" height="49" rx="12" fill="#e7f1fb" stroke="#28618c" stroke-width="1.7" />
+      <text x="325" y="402.0" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#182b3a" text-anchor="middle" font-weight="600">Effector B</text>
+    </g>
+    <g id="node-response" data-evidence="s3" data-kind="process">
+      <title>Response C</title>
+      <rect x="744.0" y="372.5" width="156" height="49" rx="6" fill="#f3f4f6" stroke="#576576" stroke-width="1.7" />
+      <text x="822" y="402.0" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#182b3a" text-anchor="middle" font-weight="600">Response C</text>
+    </g>
+  </g>
+  <g id="layer-labels" inkscape:groupmode="layer" inkscape:label="Labels and legend">
+    <text x="30" y="46" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="28" fill="#182b3a" text-anchor="start" font-weight="700" id="display-title">Illustrative signaling map</text>
+    <text x="30" y="72" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="14" fill="#476078" text-anchor="start">Synthetic example • compartments and evidence-linked interactions</text>
+    <g id="label-phosphorylation" data-evidence="s2">
+      <title>phosphorylates</title>
+      <rect x="359.115" y="314" width="117.76999999999998" height="18" rx="3" fill="#ffffff" opacity="0.96" />
+      <text x="418" y="327" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="13" fill="#775294" text-anchor="middle">phosphorylates</text>
+    </g>
+    <g id="label-activation-response" data-evidence="s3">
+      <title>activates</title>
+      <rect x="545.94" y="368" width="78.12" height="18" rx="3" fill="#ffffff" opacity="0.96" />
+      <text x="585" y="381" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="13" fill="#17684f" text-anchor="middle">activates</text>
+    </g>
+    <g id="label-feedback" data-evidence="s3">
+      <title>inhibitory feedback</title>
+      <rect x="417.165" y="516" width="147.67" height="18" rx="3" fill="#ffffff" opacity="0.96" />
+      <text x="491" y="529" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="13" fill="#a13c4a" text-anchor="middle">inhibitory feedback</text>
+    </g>
+    <text x="30" y="639" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="14" fill="#182b3a" text-anchor="start" font-weight="700">Interaction key</text>
+    <polyline points="30,659 62,659" fill="none" stroke="#17684f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <polygon points="62,659 50,664.16 50,653.84" fill="#17684f" />
+    <text x="72" y="663" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="13" fill="#182b3a" text-anchor="start">Activation</text>
+    <polyline points="168.8,659 197.5,659" fill="none" stroke="#a13c4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <polyline points="197.5,664.16 197.5,653.84" fill="none" stroke="#a13c4a" stroke-width="2.2" stroke-linejoin="round" />
+    <text x="210.8" y="663" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="13" fill="#182b3a" text-anchor="start">Inhibition</text>
+    <polyline points="301.1,659 317.8,659" fill="none" stroke="#775294" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <polyline points="329.8,659 323.8,664.16 317.8,659 323.8,653.84 329.8,659" stroke="#775294" stroke-width="1.7" fill="#ffffff" />
+    <text x="343.1" y="663" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="13" fill="#182b3a" text-anchor="start">Phosphorylation</text>
+  </g>
+</svg>
