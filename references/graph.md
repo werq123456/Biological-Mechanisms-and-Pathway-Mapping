@@ -13,7 +13,7 @@ Execute `python scripts/diagram.py INPUT.json figure.svg --report evidence.json`
 | `legend_at`, `legend_title`, `relation_labels`, `uncertainty_label` | Optional title position and label overrides. Style meanings stay the same. `legend:false` is available when a separately composed key is required. |
 | `edge_width` | Optional `{label,domain:[min,max],range:[thin,thick]}`. Use units in the label. Values map linearly, and the key draws both endpoints. Supply the evidence for the values and record the reason for the selected domain. |
 
-Node kinds are `gene`, `rna`, `protein`, `complex`, `receptor`, `ligand`, `metabolite`, `process`, `phenotype`, `cell` and `unknown`. Italics are explicit so the author retains the naming convention for the organism. A node with missing support requires an uncertainty string. An uncertain node uses a dashed border. For edge uncertainty, describe the uncertainty in the evidence map and in nearby visible text if its distinction matters. If direction is unresolved, use `unknown` or `association` without an arrow until it is confirmed.
+Node kinds are `gene`, `rna`, `protein`, `complex`, `receptor`, `ligand`, `metabolite`, `process`, `phenotype`, `cell` and `unknown`. Italics are explicit so the author retains the naming convention for the organism. A node with missing support requires an uncertainty string. An uncertain node uses a dashed border. An uncertain edge carries a visible `?` and retains its relation glyph. Record the reason in the uncertainty field. If direction is unresolved, use `unknown` or `association` without an arrow until it is confirmed.
 
 | Relation | Appearance |
 |---|---|
@@ -27,4 +27,6 @@ Node kinds are `gene`, `rna`, `protein`, `complex`, `receptor`, `ligand`, `metab
 | `conversion` | Dash-dot arrow |
 | `unknown` | Dotted neutral link |
 
-Groups `node-ID`, `edge-ID`, `compartment-ID` and optional `label-ID` preserve display roles and evidence references. The JSON report retains full source and element objects, including their optional metadata. Fix overlap warnings by moving nodes, resizing for text or supplying edge waypoints. Label placement can be moved independently of edge geometry. Recommended final check: compare the rendered diagram with the source at the requested display size and trace every head or bar back to its actual target.
+Groups `node-ID`, `edge-ID`, `compartment-ID` and optional `label-ID` preserve display roles and evidence references. The JSON report retains the source and element objects. Its `drawn_geometry` adds actual route points, end marks, stroke widths, displayed label lines and their layout checks. Labels wrap at spaces and remain editable. Increase the box or add meaningful line breaks if the full label cannot fit.
+
+For an obstructed same-compartment connection with omitted `via`, the renderer tries a clear route within that compartment. It respects explicit `via` and `label_at`, and leaves cross-compartment, transport and feedback routes to the author. If needed, add waypoints to preserve a boundary crossing or separate overlaid relations. Compare the rendered diagram with the source at the requested display size and trace each head or bar to its actual target.

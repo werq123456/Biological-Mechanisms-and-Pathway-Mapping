@@ -8,9 +8,14 @@ import json
 import math
 from pathlib import Path
 import re
+import tempfile
+import xml.etree.ElementTree as ET
 
 COLORS = ("#216a91", "#ad593b", "#337a57", "#78538d", "#a37829", "#42526a")
 MARKERS = ("o", "s", "^", "D", "v", "P")
+SVG = "http://www.w3.org/2000/svg"
+ET.register_namespace("", SVG)
+ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
 
 
 def finite(value):
@@ -67,6 +72,7 @@ def draw(rows, args, plt):
     groups = list(dict.fromkeys(row["series"] for row in rows))
     if len(groups) > len(COLORS):
         raise ValueError("Split the work into labeled panels or choose a larger intentional palette")
+    point_ids = {}
     for index, group in enumerate(groups):
         records = [r for r in rows if r["series"] == group]
         if args.kind == "line":
@@ -89,6 +95,9 @@ def draw(rows, args, plt):
                                    linestyle="-" if args.kind == "line" else "none",
                                    capsize=4, label=group, linewidth=1.6, markersize=5)
             line.set_gid(f"series-{index+1}")
+            for row in records:
+                row["svg_id"] = f"row-{row['line']}"
+            point_ids[line.get_gid()] = [row["svg_id"] for row in records]
     if args.x_type == "category":
         ax.set_xticks(range(len(categories)), categories, rotation=args.rotation,
                       ha="right" if args.rotation else "center")
@@ -106,7 +115,22 @@ def draw(rows, args, plt):
                "marker": None if args.kind == "bar" else MARKERS[i],
                "series_svg_id": None if args.kind == "bar" else f"series-{i+1}"}
               for i, group in enumerate(groups)]
-    return fig, styles
+    return fig, styles, point_ids
+
+
+def attach_point_ids(path, point_ids):
+    if not point_ids:
+        return
+    tree = ET.parse(path)
+    groups = {element.get("id"): element for element in tree.iter(f"{{{SVG}}}g")}
+    for series_id, ids in point_ids.items():
+        group = groups.get(series_id)
+        marks = [] if group is None else list(group.iter(f"{{{SVG}}}use"))
+        if len(marks) != len(ids):
+            raise ValueError(f"{series_id}: expected {len(ids)} editable marker instances, found {len(marks)}")
+        for mark, mark_id in zip(marks, ids):
+            mark.set("id", mark_id)
+    tree.write(path, encoding="utf-8", xml_declaration=True)
 
 
 def svg_longhand_fonts(path):
@@ -154,11 +178,15 @@ def main():
                                     "font.family": "DejaVu Sans", "axes.labelcolor": "#182b3a",
                                     "xtick.color": "#182b3a", "ytick.color": "#182b3a"})
         rows, missing = load_rows(args.source, args)
-        figure, styles = draw(rows, args, plt)
+        figure, styles, point_ids = draw(rows, args, plt)
         args.svg.parent.mkdir(parents=True, exist_ok=True)
-        figure.savefig(args.svg, format="svg", metadata={"Date": None})
-        plt.close(figure)
-        svg_longhand_fonts(args.svg)
+        with tempfile.TemporaryDirectory(dir=args.svg.parent) as staging:
+            candidate = Path(staging) / "chart.svg"
+            figure.savefig(candidate, format="svg", metadata={"Date": None})
+            plt.close(figure)
+            attach_point_ids(candidate, point_ids)
+            svg_longhand_fonts(candidate)
+            candidate.replace(args.svg)
         report = {
             "source": str(args.source), "sha256": hashlib.sha256(args.source.read_bytes()).hexdigest(),
             "csv_delimiter": "\\t" if args.tsv else ",", "plot_kind": args.kind, "x_type": args.x_type,

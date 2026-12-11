@@ -118,33 +118,44 @@ def svg_inventory(path, tree):
     }
 
 
-def edit_text(path, destination, container_id, before, after):
+def edit_text(path, destination, container_id, before, after, substring=False):
     raw, tree = read_svg(path)
     root = tree.getroot()
     containers = root.xpath("//*[@id=$value]", value=container_id)
     if len(containers) != 1:
         raise ValueError(f"Expected exactly one element with ID {container_id!r}")
-    nodes = [e for e in containers[0].iter() if isinstance(e.tag, str)
-             and e.tag in {f"{{{SVG}}}text", f"{{{SVG}}}tspan"} and e.text == before]
-    if len(nodes) != 1:
-        raise ValueError(f"Expected one exact text segment under {container_id!r}; found {len(nodes)}")
+    if not before:
+        raise ValueError("The source text must be nonempty")
     if before == after:
         raise ValueError("The requested edit would make no change")
+    native_text = {f"{{{SVG}}}text", f"{{{SVG}}}tspan"}
+    elements = list(containers[0].iter())
+    matches = []
+    for position, element in enumerate(elements):
+        attr = "text" if element.tag in native_text else None
+        for field in (attr, "tail" if substring and position and element.getparent().tag in native_text else None):
+            if field is None:
+                continue
+            run = getattr(element, field)
+            count = (run or "").count(before) if substring else int(run == before)
+            matches.extend([(position, field, run)] * count)
+    if len(matches) != 1:
+        mode = "literal occurrence in one text run" if substring else "exact text segment"
+        raise ValueError(f"Expected one {mode} under {container_id!r}; found {len(matches)}")
+    position, field, original_run = matches[0]
+    new_run = original_run.replace(before, after, 1) if substring else after
     etree, parser = parser_for_svg()
     canonical = etree.tostring(root, method="c14n")
-    nodes[0].text = after
+    setattr(elements[position], field, new_run)
     output = etree.tostring(tree, encoding=tree.docinfo.encoding or "UTF-8",
                             xml_declaration=raw.lstrip(b"\xef\xbb\xbf").startswith(b"<?xml"),
                             pretty_print=False)
     round_trip = etree.parse(io.BytesIO(output), parser)
     edited_container = round_trip.getroot().xpath("//*[@id=$value]", value=container_id)[0]
-    edited_nodes = [e for e in edited_container.iter() if isinstance(e.tag, str)
-                    and e.tag in {f"{{{SVG}}}text", f"{{{SVG}}}tspan"} and e.text == after]
-    position = list(containers[0].iter()).index(nodes[0])
     edited_node = list(edited_container.iter())[position]
-    if edited_node not in edited_nodes:
+    if (getattr(edited_node, field) or "") != new_run:
         raise ValueError("The serialized text change did not survive round trip")
-    edited_node.text = before
+    setattr(edited_node, field, original_run)
     if etree.tostring(round_trip.getroot(), method="c14n") != canonical:
         raise ValueError("Unrelated SVG content changed during the edit")
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -153,6 +164,7 @@ def edit_text(path, destination, container_id, before, after):
         "source": str(path), "source_sha256": sha(path), "output": str(destination),
         "output_sha256": sha(destination), "svg_id": container_id, "old_text": before,
         "new_text": after, "other_xml_changes": False,
+        "text_edit_mode": "unique substring" if substring else "exact text segment",
         "verification": "Canonical XML matched after reverting the requested text change.",
     }
 
@@ -228,8 +240,11 @@ def render(source, output, dpi, width_px, engine, required):
             if not page.get_contents() or len(set(pixels.samples)) < 2:
                 raise ValueError("Rendered page appears blank")
             pixels.save(str(temp_png))
-            extracted = " ".join(page.get_text(sort=True).split())
-            phrase_checks = {phrase: " ".join(phrase.split()) in extracted for phrase in required}
+            # Reading order helps with adjacent horizontal labels. Original
+            # stream order keeps each rotated axis label together.
+            extracted = [" ".join(page.get_text(sort=ordered).split()) for ordered in (True, False)]
+            phrase_checks = {phrase: any(" ".join(phrase.split()) in text for text in extracted)
+                             for phrase in required}
             if not all(phrase_checks.values()):
                 raise ValueError(f"Required PDF text not found: {[p for p in required if not phrase_checks[p]]}")
             pdf_sizes = [round(page.rect.width, 3), round(page.rect.height, 3)]
@@ -252,7 +267,7 @@ def render(source, output, dpi, width_px, engine, required):
                 "pages": 1, "fonts": fonts, "embedded_fonts": embedded_fonts,
                 "image_count": image_count,
                 "vector_paths": paths_count, "text_checks": phrase_checks,
-                "text_extractable": bool(extracted)},
+                "text_extractable": any(extracted)},
         "png": {"path": str(png_path), "sha256": sha(png_path),
                 "pixel_size": [pixels.width, pixels.height], "dpi_metadata": effective_dpi,
                 "color": "RGB", "alpha": False},
@@ -271,6 +286,8 @@ def main():
             sub.add_argument("--id", required=True)
             sub.add_argument("--before", required=True)
             sub.add_argument("--after", required=True)
+            sub.add_argument("--substring", action="store_true",
+                             help="Match one literal occurrence inside one text run or tspan tail")
         if command == "render":
             sub.add_argument("output_stem", type=Path)
             sizes = sub.add_mutually_exclusive_group()
@@ -291,7 +308,7 @@ def main():
             _, tree = read_svg(args.source)
             report = svg_inventory(args.source, tree)
         elif args.command == "edit-text":
-            report = edit_text(args.source, args.destination, args.id, args.before, args.after)
+            report = edit_text(args.source, args.destination, args.id, args.before, args.after, args.substring)
         else:
             if args.dpi < 1 or (args.width_px is not None and args.width_px < 1):
                 raise ValueError("DPI and pixel width must be positive")

@@ -2,6 +2,7 @@
 """Render an evidence-linked mechanism graph as a layered, editable SVG."""
 
 import argparse
+from itertools import cycle
 import json
 import math
 from pathlib import Path
@@ -14,7 +15,7 @@ SVG = "http://www.w3.org/2000/svg"
 INK = "http://www.inkscape.org/namespaces/inkscape"
 ET.register_namespace("", SVG)
 ET.register_namespace("inkscape", INK)
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 FONT = "DejaVu Sans, Noto Sans, sans-serif"
 ID = re.compile(r"[A-Za-z_][A-Za-z0-9_.-]*\Z")
 COLOR = re.compile(r"#[a-fA-F0-9]{6}\Z")
@@ -81,6 +82,27 @@ def xy_text_width(value, size):
     ) * size
 
 
+def node_label(node):
+    label = node["label"].split("\n")
+    width, height = node.get("size", [140, 48])
+    for size in range(16, 11, -1):
+        lines = []
+        for paragraph in label:
+            line = ""
+            for word in paragraph.split():
+                candidate = f"{line} {word}" if line else word
+                if line and xy_text_width(candidate, size) > width-24:
+                    lines.append(line)
+                    line = word
+                else:
+                    line = candidate
+            lines.append(line)
+        if (max(xy_text_width(line, size) for line in lines) <= width-24
+                and len(lines)*(size+3) <= height-8):
+            return lines, size, True
+    return label, 16, False
+
+
 def validate(spec):
     width, height = spec["canvas"]
     need(parts(spec["canvas"], 2) and min(width, height) > 0, "Invalid canvas")
@@ -123,9 +145,6 @@ def validate(spec):
             zx, zy, zw, zh = zones[zone_id]["box"]
             if not (zx <= x <= zx+zw and zy <= y <= zy+zh):
                 warnings.append(f"{key}: node center is outside its assigned compartment")
-        if (max(xy_text_width(line, 16) for line in node["label"].split("\n")) > w-22
-                or len(node["label"].split("\n")) * 19 > h-8):
-            warnings.append(f"{key}: label may exceed the node; adjust size or line breaks")
     for edge in edges.values():
         key = edge["id"]
         need(edge["from"] in nodes and edge["to"] in nodes, f"{key}: unknown endpoint")
@@ -222,6 +241,138 @@ def points_attr(points):
     return " ".join(f"{x:g},{y:g}" for x, y in points)
 
 
+def route_points(source, target, via):
+    start = boundary(source, via[0] if via else target["at"])
+    stop = boundary(target, via[-1] if via else source["at"])
+    return [start, *via, stop]
+
+
+def route_crossings(route, obstacles, margin=3):
+    return [node["id"] for node in obstacles if any(
+        segment_hits_box(start, stop, node, margin)
+        for start, stop in zip(route, route[1:])
+    )]
+
+
+def box_at(x, y, width, height):
+    return {"at": (x+width/2, y+height/2), "size": (width, height)}
+
+
+def lane_detour(source, target, obstacles, zones, bounds):
+    ax, ay = source["at"]
+    bx, by = target["at"]
+    zone = zones.get(source.get("compartment"))
+    left, top, width, height = zone["box"] if zone else (0, 0, *bounds)
+    right, bottom = left+width, top+height
+    if not all(left <= x <= right and top <= y <= bottom
+               for x, y in (source["at"], target["at"])):
+        return None
+
+    # A detour is purely graphical. Keep it within the existing lane and do
+    # not introduce crossings of foreign compartment boundaries.
+    foreign_zones = []
+    for other in zones.values():
+        x, y, w, h = other["box"]
+        if x <= left and y <= top and x+w >= right and y+h >= bottom:
+            continue
+        foreign_zones.append(box_at(x, y, w, h))
+    x_channels = set()
+    y_channels = set()
+    for node in obstacles:
+        x, y = node["at"]
+        w, h = node.get("size", [140, 48])
+        x_channels.update((x-w/2-14, x+w/2+14))
+        y_channels.update((y-h/2-14, y+h/2+14))
+    candidates = []
+    if ay != by:
+        candidates.extend([(x, ay), (x, by)] for x in sorted(x_channels)
+                          if left+8 <= x <= right-8 and x not in (ax, bx))
+    if ax != bx:
+        candidates.extend([(ax, y), (bx, y)] for y in sorted(y_channels)
+                          if top+8 <= y <= bottom-8 and y not in (ay, by))
+    clear = []
+    for via in candidates:
+        route = route_points(source, target, via)
+        segments = list(zip(route, route[1:]))
+        if any(a == b for a, b in segments):
+            continue
+        # A bend inside either endpoint would send the edge back through it.
+        if (any(segment_hits_box(a, b, source) for a, b in segments[1:])
+                or any(segment_hits_box(a, b, target) for a, b in segments[:-1])
+                or route_crossings(route, obstacles, margin=-4)
+                or any(segment_hits_box(a, b, region, margin=1)
+                       for a, b in segments for region in foreign_zones)):
+            continue
+        clear.append((sum(math.dist(a, b) for a, b in segments), route))
+    return min(clear, key=lambda option: option[0])[1] if clear else None
+
+
+def label_box(x, y, value):
+    half = xy_text_width(value, 13)/2 + 5
+    return box_at(x-half, y-13, half*2, 18)
+
+
+def boxes_overlap(first, second):
+    return all(abs(a-b) < (w+h)/2+3 for a, b, w, h in
+               zip(first["at"], second["at"], first["size"], second["size"]))
+
+
+def label_position(value, route, occupied, routes, bounds, requested):
+    width, height = bounds
+
+    def clear(point):
+        box = label_box(*point, value)
+        (x, y), (w, h) = box["at"], box["size"]
+        return (w/2+4 <= x <= width-w/2-4 and h/2+4 <= y <= height-h/2-4
+                and not any(boxes_overlap(box, obstacle) for obstacle in occupied)
+                and not any(segment_hits_box(a, b, box, margin=-2)
+                            for path in routes for a, b in zip(path, path[1:])))
+
+    if requested is not None:
+        return requested, clear(requested)
+    segments = sorted(zip(route, route[1:]), key=lambda pair: -math.dist(*pair))
+    for a, b in segments:
+        dx, dy = b[0]-a[0], b[1]-a[1]
+        length = math.hypot(dx, dy)
+        for fraction in (0.5, 0.33, 0.67):
+            for distance in (26, -25, 44, -43):
+                x = a[0]+dx*fraction+dy/length*distance
+                y = a[1]+dy*fraction-dx/length*distance+4
+                if clear((x, y)):
+                    return (x, y), True
+    a, b = segments[0]
+    return ((a[0]+b[0])/2, (a[1]+b[1])/2-16), False
+
+
+def dashed_path(points, pattern):
+    # Vector subpaths retain the stroke pattern in renderers that ignore
+    # SVG stroke-dasharray. Continue each visible dash around a bend.
+    lengths = cycle(map(float, pattern.split()))
+    remaining = next(lengths)
+    visible = True
+    started = False
+    commands = []
+    for a, b in zip(points, points[1:]):
+        distance = math.dist(a, b)
+        done = 0.0
+        while distance-done > 1e-8:
+            end = done + min(remaining, distance-done)
+            if visible:
+                if not started:
+                    x, y = (p+(q-p)*done/distance for p, q in zip(a, b))
+                    commands.append(f"M{x:g},{y:g}")
+                    started = True
+                x, y = (p+(q-p)*end/distance for p, q in zip(a, b))
+                commands.append(f"L{x:g},{y:g}")
+            remaining -= end-done
+            done = end
+            if remaining <= 1e-8:
+                visible = not visible
+                remaining = next(lengths)
+                started = False
+    return " ".join(commands)
+
+
 def line(parent, points, color, width, marker, dash):
     a, b = points[-2:]
     vx, vy = b[0]-a[0], b[1]-a[1]
@@ -236,9 +387,13 @@ def line(parent, points, color, width, marker, dash):
     half = size*0.43
     gap = min(length*0.2, max(3.3, width*0.85))
     trim = gap + size if marker == "diamond" else gap if marker == "bar" else 0
-    svg(parent, "polyline", points=points_attr([*points[:-1], offset(trim, 0)]),
-        fill="none", stroke=color, stroke_width=width, stroke_linecap="round",
-        stroke_linejoin="round", stroke_dasharray=dash or None)
+    body = [*points[:-1], offset(trim, 0)]
+    if dash:
+        svg(parent, "path", d=dashed_path(body, dash), data_dash_pattern=dash,
+            fill="none", stroke=color, stroke_width=width, stroke_linejoin="round")
+    else:
+        svg(parent, "polyline", points=points_attr(body), fill="none", stroke=color,
+            stroke_width=width, stroke_linecap="round", stroke_linejoin="round")
     if marker == "arrow":
         svg(parent, "polygon", points=points_attr([b, offset(size, half), offset(size, -half)]),
             fill=color)
@@ -274,24 +429,32 @@ def render(spec, output):
         text(group, x+16, y+25, zone["label"], 14, color="#36516a", font_weight=700)
     interactions = layer(root, "Interactions", "interactions")
     edge_labels = []
+    edge_geometry = {}
+    drawn_routes = []
     scale = spec.get("edge_width")
     for edge in edges.values():
         source, target = nodes[edge["from"]], nodes[edge["to"]]
         inner = [tuple(p) for p in edge.get("via", [])]
-        start = boundary(source, inner[0] if inner else target["at"])
-        stop = boundary(target, inner[-1] if inner else source["at"])
-        route = [start, *inner, stop]
+        route = route_points(source, target, inner)
         need(all(a != b for a, b in zip(route, route[1:])), f"{edge['id']}: repeated route point")
-        for key, node in nodes.items():
-            if key not in {edge["from"], edge["to"]} and any(
-                segment_hits_box(a, b, node) for a, b in zip(route, route[1:])
-            ):
-                warnings.append(f"{edge['id']}: route crosses node {key}")
+        obstacles = [node for key, node in nodes.items() if key not in {edge["from"], edge["to"]}]
+        crossings = route_crossings(route, obstacles)
+        detour = None
+        same_lane = (source.get("compartment") == target.get("compartment")
+                     and (source.get("compartment") or not zones))
+        if (crossings and same_lane and "via" not in edge
+                and not edge.get("feedback") and edge["relation"] != "transport"):
+            detour = lane_detour(source, target, obstacles, zones, (w, h))
+            if detour:
+                route, crossings = detour, []
+        for key in crossings:
+            warnings.append(f"{edge['id']}: route crosses node {key}; set via to separate the relation")
+        if route in drawn_routes or list(reversed(route)) in drawn_routes:
+            warnings.append(f"{edge['id']}: route overlays an earlier edge; separate it with via")
+        drawn_routes.append(route)
         _, color, marker, dash = RELATIONS[edge["relation"]]
         if edge["relation"] == "binding":
             marker = "arrow" if edge.get("directed") else "none"
-        if edge.get("uncertainty"):
-            dash = dash or "4 4"
         stroke = 2.2
         if scale and "value" in edge:
             lo, hi = scale["domain"]
@@ -302,12 +465,18 @@ def render(spec, output):
         group.set("data-from", edge["from"])
         group.set("data-to", edge["to"])
         line(group, route, color, stroke, marker, dash)
+        edge_geometry[edge["id"]] = {
+            "svg_id": group.get("id"), "route": route, "auto_detour": detour is not None,
+            "crossed_nodes": crossings, "end_mark": marker, "stroke_width": stroke,
+            "stroke_pattern": dash or None,
+        }
         label = edge.get("label", "")
+        if edge.get("uncertainty"):
+            label = f"{label} ?" if label else "?"
         if label:
-            a, b = max(zip(route, route[1:]), key=lambda pair: math.dist(*pair))
-            default_label = [(a[0]+b[0])/2, (a[1]+b[1])/2-12]
-            edge_labels.append((edge, *edge.get("label_at", default_label), label, color))
+            edge_labels.append((edge, route, label, color))
     entities = layer(root, "Entities", "entities")
+    node_geometry = {}
     for node in nodes.values():
         x, y = node["at"]
         nw, nh = node.get("size", [140, 48])
@@ -320,21 +489,41 @@ def render(spec, output):
         if node["kind"] == "complex":
             svg(group, "rect", x=x-nw/2+4, y=y-nh/2+4, width=nw-8, height=nh-8, rx=radius,
                 fill="none", stroke=border, stroke_width=0.7)
-        labels = node["label"].split("\n")
+        labels, size, fits = node_label(node)
+        if not fits:
+            warnings.append(f"{node['id']}: full label cannot fit; widen or deepen the node")
+        node_geometry[node["id"]] = {
+            "svg_id": group.get("id"), "label_lines": labels, "font_size": size,
+            "label_fits_estimate": fits,
+        }
         for i, label in enumerate(labels):
-            text(group, x, y+5+(i-(len(labels)-1)/2)*19, label, anchor="middle",
+            text(group, x, y+size*0.31+(i-(len(labels)-1)/2)*(size+3), label, size, anchor="middle",
                  font_weight=600, font_style="italic" if node.get("italic") else None)
     labels = layer(root, "Labels and legend", "labels")
     text(labels, 30, 46, spec["title"], 28, font_weight=700, id="display-title")
     if spec.get("subtitle"):
         text(labels, 30, 72, spec["subtitle"], 14, color="#476078")
-    for edge, x, y, label, color in edge_labels:
+    occupied = [dict(node, size=node.get("size", [140, 48])) for node in nodes.values()]
+    occupied += [box_at(x+12, y+9, xy_text_width(zone["label"], 14)+10, 20)
+                 for zone in zones.values() for x, y, _, _ in [zone["box"]]]
+    occupied.append(box_at(25, 22, xy_text_width(spec["title"], 28)+10, 30))
+    if spec.get("subtitle"):
+        occupied.append(box_at(25, 56, xy_text_width(spec["subtitle"], 14)+10, 22))
+    for edge, route, label, color in edge_labels:
+        position, fits = label_position(label, route, occupied, drawn_routes, (w, h), edge.get("label_at"))
+        x, y = position
+        if not fits:
+            warnings.append(f"{edge['id']}: label may cover an edge or object; adjust label_at")
+        occupied.append(label_box(x, y, label))
         half = xy_text_width(label, 13)/2 + 5
         group = evidence_layer(labels, "label", edge)
         svg(group, "rect", x=x-half, y=y-13, width=2*half, height=18, rx=3,
             fill="#ffffff", opacity=0.96)
         text(group, x, y, label, 13, color, "middle")
-    used_relations = {(e["relation"], bool(e.get("directed"))) for e in edges.values()}
+        edge_geometry[edge["id"]].update(label_svg_id=group.get("id"), label_position=position,
+                                          label_clear_estimate=fits)
+    used_relations = {(e["relation"], e["relation"] == "binding" and bool(e.get("directed")))
+                      for e in edges.values()}
     if spec.get("legend", True):
         x, y = spec.get("legend_at", [30, h-65])
         x0 = x
@@ -350,9 +539,9 @@ def render(spec, output):
                     label = "Directed binding" if directed else "Binding"
                 entries.append((spec.get("relation_labels", {}).get(relation, label),
                                 color, 2.2, marker, dash))
-        if any(edge.get("uncertainty") and not RELATIONS[edge["relation"]][3] for edge in edges.values()):
-            entries.append((spec.get("uncertainty_label", "Dashed on a solid relation: uncertain"),
-                            "#586577", 2.2, "none", "4 4"))
+        if any(edge.get("uncertainty") for edge in edges.values()):
+            entries.append((spec.get("uncertainty_label", "Uncertain relationship"),
+                            "#586577", 2.2, "question", ""))
         if scale and any("value" in edge for edge in edges.values()):
             for value, weight in zip(scale["domain"], scale["range"]):
                 entries.append((f"{scale['label']} {value:g}", "#455a6c", weight, "none", ""))
@@ -360,7 +549,10 @@ def render(spec, output):
             extent = 66+xy_text_width(label, 13)
             if x+extent > w-24 and x > x0:
                 x, y = x0, y+25
-            line(labels, [(x, y-4), (x+32, y-4)], color, weight, marker, dash)
+            if marker == "question":
+                text(labels, x+16, y, "?", 14, color, "middle", font_weight=700)
+            else:
+                line(labels, [(x, y-4), (x+32, y-4)], color, weight, marker, dash)
             text(labels, x+42, y, label, 13)
             x += extent
         if y > h-12:
@@ -378,6 +570,7 @@ def render(spec, output):
             "compartments": list(zones.values()),
         },
         "edge_width": scale,
+        "drawn_geometry": {"nodes": node_geometry, "interactions": edge_geometry},
         "layout_warnings": warnings,
         "source_svg": str(output),
     }

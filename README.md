@@ -30,4 +30,4 @@ This produces an editable SVG, PDF, PNG, evidence JSON and export report. The la
 
 ## Scope and maintenance
 
-The helpers implement explicit drawing and verification; the Agent performs scientific interpretation of the input and visual review. Multi-panel composites, uncommon encodings and native formats can need a case-specific editor or script. See the graph input reference and renderer diagnostics for validating alternative paths. When updating a relation glyph, change its definition in `scripts/diagram.py` so the key uses the same drawing. Regenerate the sample SVG after changes to the sample ledger or renderer. Version 1.0.0.
+The Agent interprets the sources and visually reviews the exports. Multi-panel composites, uncommon encodings and native formats can need a case-specific editor or script. Version 1.1.0 adds complete editable label wrapping, same-compartment detours, a unique-substring SVG edit and row IDs for line and scatter markers. Regenerate the sample SVG after changes to the ledger or renderer.

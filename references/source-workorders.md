@@ -2,7 +2,7 @@
 
 ## Bind a markup request to the source file
 
-Record the original file, its hash, panel and stable object ID, requested change, and elements to preserve. For SVG, run `artifact.py inspect` first. If the ID is on a group, the exact-text edit finds a unique `text` or `tspan` segment beneath it. If a label spans multiple elements or the operation changes the structure, edit the narrow elements with an XML or native tool and record the verified structural difference. Keep comments, namespaces, SVG geometry, linked assets, styles and text editable.
+Record the original file, its hash, panel and stable object ID, requested change, and elements to preserve. For SVG, run `artifact.py inspect` first. The default edit finds one exact `text` or `tspan` segment inside that ID. Use `--substring` for one literal occurrence inside a run, such as `10` in a label beginning with `Dose 10`. A cross-span or ambiguous edit needs a narrower native change and a structural comparison. Preserve comments, namespaces, SVG geometry, linked assets, styles and text.
 
 ```bash
 python scripts/artifact.py inspect figure.svg --report inventory.json
@@ -16,7 +16,7 @@ For Office or another native diagram format, edit the existing native object in 
 
 ## Plot source tables
 
-`chart.py` is a path from tidy CSV/TSV to editable bar, line or scatter charts with a companion row map. The chart helper defaults to first-seen category and group order, a numeric sort for line graphs, and grouped bars without aggregation. It refuses missing values unless omission is requested and recorded. The error bars use supplied lower/upper endpoints. Use a direct panel-specific plotting script for log axes, complex facets, significance annotations, summaries or other work not expressed by the helper.
+`chart.py` creates editable bar, line or scatter charts from tidy CSV/TSV. Each plotted row has an `svg_id` for its bar or marker. Use `--x-type number` for numeric line or scatter axes and `--x-type category` for categorical axes. The helper keeps first-seen category and group order, sorts line segments by x, and groups bars without aggregation. It refuses missing values unless omission is requested and recorded. Error bars use supplied lower/upper endpoints. Use a panel-specific plotting script for log axes, facets, significance annotations or other requirements outside this helper.
 
 ```bash
 python scripts/chart.py measured.csv chart.svg --report chart-data.json \

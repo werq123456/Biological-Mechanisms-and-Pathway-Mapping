@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1100" height="720" viewBox="0 0 1100 720" role="img" aria-labelledby="diagram-title">
   <title id="diagram-title">Illustrative signaling map</title>
-  <metadata>mechanism-pathway-mapping 1.0.0</metadata>
+  <metadata>mechanism-pathway-mapping 1.1.0</metadata>
   <g id="layer-compartments" inkscape:groupmode="layer" inkscape:label="Page and compartments">
     <rect x="0" y="0" width="1100" height="720" fill="#ffffff" />
     <g id="compartment-outside" data-evidence="brief">
@@ -51,22 +51,22 @@
     <g id="node-signal" data-evidence="s1" data-kind="ligand">
       <title>Signal A</title>
       <rect x="250.0" y="143.5" width="150" height="45" rx="24" fill="#eef4df" stroke="#587238" stroke-width="1.7" />
-      <text x="325" y="171.0" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#182b3a" text-anchor="middle" font-weight="600">Signal A</text>
+      <text x="325" y="170.96" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#182b3a" text-anchor="middle" font-weight="600">Signal A</text>
     </g>
     <g id="node-receptor" data-evidence="s1 s2" data-kind="receptor">
       <title>Receptor R</title>
       <rect x="247.0" y="216.5" width="156" height="45" rx="8" fill="#e4f5f5" stroke="#18717a" stroke-width="1.7" />
-      <text x="325" y="244.0" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#182b3a" text-anchor="middle" font-weight="600">Receptor R</text>
+      <text x="325" y="243.96" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#182b3a" text-anchor="middle" font-weight="600">Receptor R</text>
     </g>
     <g id="node-effector" data-evidence="s2 s3" data-kind="protein">
       <title>Effector B</title>
       <rect x="247.0" y="372.5" width="156" height="49" rx="12" fill="#e7f1fb" stroke="#28618c" stroke-width="1.7" />
-      <text x="325" y="402.0" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#182b3a" text-anchor="middle" font-weight="600">Effector B</text>
+      <text x="325" y="401.96" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#182b3a" text-anchor="middle" font-weight="600">Effector B</text>
     </g>
     <g id="node-response" data-evidence="s3" data-kind="process">
       <title>Response C</title>
       <rect x="744.0" y="372.5" width="156" height="49" rx="6" fill="#f3f4f6" stroke="#576576" stroke-width="1.7" />
-      <text x="822" y="402.0" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#182b3a" text-anchor="middle" font-weight="600">Response C</text>
+      <text x="822" y="401.96" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="16" fill="#182b3a" text-anchor="middle" font-weight="600">Response C</text>
     </g>
   </g>
   <g id="layer-labels" inkscape:groupmode="layer" inkscape:label="Labels and legend">
