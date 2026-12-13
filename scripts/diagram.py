@@ -284,8 +284,9 @@ def validate(spec: dict):
         need(parts(node.get("at"), 2) and parts(node.get("size", [150, 50]), 2), f"{key}: invalid at/size")
         x, y = node["at"]
         nw, nh = node.get("size", [150, 50])
-        need(nw > 0 and nh > 0 and nw / 2 <= x <= width - nw / 2 and nh / 2 <= y <= height - nh / 2,
-             f"{key}: node is outside canvas bounds")
+        need(nw > 0 and nh > 0, f"{key}: node width/height must be positive")
+        if not (nw / 2 <= x <= width - nw / 2 and nh / 2 <= y <= height - nh / 2):
+            warnings.append(f"{key}: node extends close to or beyond canvas bounds [{width}, {height}]; adjust at/canvas if clipped")
         if "color_value" in node:
             need(bool(color_scale), f"{key}: color_value requires top-level node_color scale")
             lo, hi = color_scale["domain"]

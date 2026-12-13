@@ -89,10 +89,12 @@ def main() -> int:
         run([sys.executable, "-B", str(SCRIPTS / "source_intake.py"),
              "inspect", "--input-dir", str(inp), "--work-dir", str(intake_dir)])
         intake_rep = json.loads((intake_dir / "intake_report.json").read_text(encoding="utf-8"))
+        assert (intake_dir / "intake_summary.md").is_file(), "Expected intake_summary.md"
         assert len(intake_rep["source_hashes"]) == 3
         assert len(intake_rep["tables"]) == 1
         summary["1_source_intake"] = {
             "status": "PASS",
+            "summary_md_created": True,
             "files_hashed": len(intake_rep["source_hashes"]),
             "tables_detected": len(intake_rep["tables"]),
         }

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Universal Biological Source Intake & PDF Panel Cropper.
+"""Fast Universal Biological Source Intake, Page Renderer & PDF Panel Cropper.
 
 Single-command evidence inspector for biological mechanism & pathway work orders:
 - Hashes (SHA-256) every real input file under --input-dir
-- Extracts page-indexed text and figure/table captions from PDFs (no slow table scans)
-- Renders optional low-DPI overview PNGs of PDF pages for visual verification
-- Summarizes CSV/TSV/XLSX sheets, columns, row counts, and sample values
-- Inventories supplied SVG files (dimensions, viewBox, text labels, element IDs)
-- Reports available SVG-to-PDF/PNG renderers (inkscape, rsvg-convert, cairosvg, pymupdf)
-- Also provides `crop` subcommand for high-DPI inspection of specific PDF figure panels/legends.
+- Extracts page-indexed PDF text and detects Figure/Table/Extended Data captions
+- Writes a concise human-readable intake_summary.md + full intake_report.json
+- Summarizes CSV/TSV/XLSX sheets, columns, row counts, and sample rows
+- Inventories supplied SVG files (dimensions, viewBox, element IDs, text labels)
+- Reports installed vector renderers (inkscape, rsvg-convert, cairosvg, pymupdf)
+- Provides fast targeted `render-page` and `crop` subcommands so you only render
+  the 1-2 specific PDF pages containing relevant biological figures!
 """
 
 from __future__ import annotations
@@ -49,8 +50,7 @@ def sha256_file(path: Path) -> str:
 def detect_renderers() -> dict:
     available = {}
     for tool in ("inkscape", "rsvg-convert", "gs"):
-        exe = shutil.which(tool)
-        available[tool] = exe or None
+        available[tool] = shutil.which(tool) or None
     try:
         import cairosvg
         available["cairosvg"] = getattr(cairosvg, "__version__", "installed")
@@ -157,8 +157,7 @@ def inspect_svg_quick(path: Path) -> dict:
         info["width"] = root.get("width")
         info["height"] = root.get("height")
         info["viewBox"] = root.get("viewBox")
-        ids = []
-        texts = []
+        ids, texts = [], []
         for elem in root.iter():
             eid = elem.get("id")
             if eid:
@@ -174,6 +173,52 @@ def inspect_svg_quick(path: Path) -> dict:
     except Exception as err:
         info["error"] = str(err)
     return info
+
+
+def write_summary_md(report: dict, out_path: Path) -> None:
+    lines = ["# Input Evidence & Asset Intake Summary\n"]
+    lines.append(f"- **Input directory:** `{report['input_dir']}` ({len(report['source_hashes'])} files hashed)")
+    active_rnd = [k for k, v in report["renderers"].items() if v]
+    lines.append(f"- **Installed SVG renderers:** `{', '.join(active_rnd) or 'none'}`")
+    if isinstance(report.get("case_json"), dict):
+        cj = report["case_json"]
+        lines.append(f"- **Case ID:** `{cj.get('case_id') or cj.get('id')}`")
+        if "output_contract" in cj:
+            lines.append(f"- **Output contract:** `{json.dumps(cj['output_contract'], ensure_ascii=False)[:320]}`")
+    lines.append("")
+
+    if report["pdfs"]:
+        lines.append("## PDF Sources")
+        for pdf in report["pdfs"]:
+            lines.append(f"- `{pdf['file']}` ({pdf.get('page_count')} pages) -> text: `{pdf.get('extracted_text_file')}`")
+            for cap in pdf.get("detected_captions", [])[:20]:
+                lines.append(f"  - Page {cap['page']}: {cap['caption_head']}")
+        lines.append("")
+
+    if report["tables"]:
+        lines.append("## Tabular Sources (CSV / TSV / XLSX)")
+        for tbl in report["tables"]:
+            if tbl["format"] == "xlsx":
+                lines.append(f"- `{tbl['file']}` (XLSX, {len(tbl.get('sheets', []))} sheets):")
+                for sh in tbl.get("sheets", []):
+                    lines.append(f"  - Sheet `{sh['name']}` ({sh['row_count']} rows): columns = `{sh['columns']}`")
+            else:
+                lines.append(f"- `{tbl['file']}` ({tbl['format'].upper()}, {tbl['row_count']} rows): columns = `{tbl['columns']}`")
+        lines.append("")
+
+    if report["svgs"]:
+        lines.append("## Supplied Editable SVG Sources")
+        for s in report["svgs"]:
+            lines.append(f"- `{s['file']}` (`{s.get('width')} x {s.get('height')}`, viewBox=`{s.get('viewBox')}`, {s.get('id_count')} IDs)")
+        lines.append("")
+
+    if report["text_files"]:
+        lines.append("## Text / Markdown / Spec Files")
+        for tf in report["text_files"]:
+            lines.append(f"- `{tf['relative']}` ({tf['chars']} chars)")
+        lines.append("")
+
+    out_path.write_text("\n".join(lines).strip() + "\n", encoding="utf-8")
 
 
 def cmd_inspect(args: argparse.Namespace) -> int:
@@ -231,16 +276,41 @@ def cmd_inspect(args: argparse.Namespace) -> int:
             report["other_files"].append({"file": str(p), "relative": rel, "bytes": p.stat().st_size})
 
     out_path = work_dir / "intake_report.json"
+    summary_md = work_dir / "intake_summary.md"
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_summary_md(report, summary_md)
     print(json.dumps({
+        "summary_md": str(summary_md),
         "report": str(out_path),
         "files_hashed": len(report["source_hashes"]),
         "pdfs": len(report["pdfs"]),
         "tables": len(report["tables"]),
         "svgs": len(report["svgs"]),
-        "text_files": len(report["text_files"]),
         "renderers": report["renderers"],
     }, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_render_page(args: argparse.Namespace) -> int:
+    if fitz is None:
+        sys.stderr.write("source_intake render-page: PyMuPDF (fitz) is required\n")
+        return 1
+    with fitz.open(str(args.pdf)) as doc:
+        if not 1 <= args.page <= len(doc):
+            sys.stderr.write(f"source_intake render-page: page {args.page} out of range 1..{len(doc)}\n")
+            return 1
+        page = doc[args.page - 1]
+        pix = page.get_pixmap(dpi=args.dpi, alpha=False)
+        args.png.parent.mkdir(parents=True, exist_ok=True)
+        pix.save(str(args.png))
+        print(json.dumps({
+            "source_pdf": str(args.pdf),
+            "page": args.page,
+            "page_size_pt": [round(page.rect.width, 2), round(page.rect.height, 2)],
+            "dpi": args.dpi,
+            "output_png": str(args.png),
+            "pixel_size": [pix.width, pix.height],
+        }, indent=2))
     return 0
 
 
@@ -282,12 +352,18 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="command", required=True)
 
-    p_ins = sub.add_parser("inspect", help="Inspect all input files under --input-dir.")
+    p_ins = sub.add_parser("inspect", help="Inspect all input files under --input-dir and write intake_summary.md.")
     p_ins.add_argument("--input-dir", type=Path, required=True)
     p_ins.add_argument("--work-dir", type=Path, required=True)
     p_ins.add_argument("--max-pdf-pages", type=int, default=40)
-    p_ins.add_argument("--render-pages", action="store_true", help="Also render low-DPI PNG overviews of PDF pages.")
+    p_ins.add_argument("--render-pages", action="store_true", help="Optional: render all PDF pages (prefer targeted render-page).")
     p_ins.add_argument("--render-dpi", type=int, default=120)
+
+    p_rp = sub.add_parser("render-page", help="Render one specific PDF page to PNG for visual inspection.")
+    p_rp.add_argument("pdf", type=Path)
+    p_rp.add_argument("png", type=Path)
+    p_rp.add_argument("--page", type=int, required=True)
+    p_rp.add_argument("--dpi", type=int, default=180)
 
     p_crop = sub.add_parser("crop", help="Crop a high-DPI region from a PDF page for inspection.")
     p_crop.add_argument("pdf", type=Path)
@@ -298,7 +374,11 @@ def main() -> int:
     p_crop.add_argument("--report", type=Path, default=None)
 
     args = ap.parse_args()
-    return cmd_inspect(args) if args.command == "inspect" else cmd_crop(args)
+    if args.command == "inspect":
+        return cmd_inspect(args)
+    if args.command == "render-page":
+        return cmd_render_page(args)
+    return cmd_crop(args)
 
 
 if __name__ == "__main__":

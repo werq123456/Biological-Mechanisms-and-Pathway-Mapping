@@ -13,8 +13,10 @@
 
 本作品交付一套完整、纯矢量、证据可追溯的生物机制图与通路图 Skill（`biological-mechanism-pathway-mapping`），包含 6 个核心脚本、3 份生物视觉语法与操作规范及离线端到端测试套件：
 
-- **单命令证据摄取（`scripts/source_intake.py`）**：一次性计算 `/input` 全部文件的 SHA-256 哈希，提取带页码边界的 PDF 正文与图表标题，按需高 DPI 裁剪论文局部图 panel（`crop`），解析 CSV/TSV/XLSX 表结构并盘点已有 SVG 与本地矢量渲染引擎。
-- **纯矢量生物通路渲染引擎（`scripts/diagram.py`）**：
+- **单命令证据摄取（`scripts/source_intake.py`）**：一次性计算 `/input` 全部文件的 SHA-256 哈希，提取带页码边界的 PDF 正文与图表标题，生成精简可读的 `intake_summary.md` 与 `intake_report.json`，并按需定点渲染目标 PDF 单页（`render-page`）或高 DPI 裁剪局部图 panel（`crop`），解析 CSV/TSV/XLSX 表结构并盘点已有 SVG 与本地矢量渲染引擎。
+- **双轨纯矢量生物绘图（原生分层 SVG 模式库 + `scripts/diagram.py`）**：
+  - 针对复杂多细胞器/膜曲率/反应循环机制图，提供纯矢量零滤镜 SVG 模式指南（`references/native_svg_patterns.md`：曲线双层磷脂膜、跨膜受体结构域、线粒体嵴、核孔与基因启动子箭头、激活箭头 vs 抑制钝头 T-bar），支持直接生成期刊级原生分层 SVG 并保留同一证据台账；
+  - 针对标准区室化信号通路网络，提供 `scripts/diagram.py` 结构化渲染引擎：
   - **100% 纯矢量零滤镜**：严禁 `<filter>` / `<feDropShadow>`，在 Inkscape、`rsvg-convert`、CairoSVG、PyMuPDF 间渲染高度一致；输出带 Inkscape 命名图层（`layer-compartments` / `layer-interactions` / `layer-entities` / `layer-badges` / `layer-labels`）和 `data-evidence` / `data-kind` / `data-relation` 属性的可编辑 SVG 与 JSON 证据台账。
   - **专业生物视觉语法**：内置质膜双层磷脂纹样（`style: "membrane"`）、双虚线核膜（`style: "nucleus"`）、11 类生物实体（支持基因斜体 `italic`、亚基胶囊 `members`、磷酸化/泛素化/乙酰化等 PTM 角标 `ptms`）与 12 类冗余视觉编码相互作用（激活实心箭头、抑制垂直钝头 T-bar、无向/有向结合、修饰菱形、跨区室转运虚线开口箭头、未知关系虚线 + `?`）。
   - **零截断自适应尺寸与平行边避让**：节点尺寸按生物名称与亚基内容自动扩展（绝不用 `...` 截断实体名或位点），自动分离双向/平行互作边并绕行同区室障碍物，自动生成自洽多段图例（互作图例 + PTM 角标图例 + 纯矢量分段 `node_color` 色阶条 + `edge_width` 线宽刻度）并在底部空间不足时自动延展画布。

@@ -2,7 +2,7 @@
 
 Run:
 ```bash
-python /skills/weekly-skill/scripts/diagram.py /app/work/pathway_spec.json \
+python3 "$SKILL_DIR/scripts/diagram.py" /app/work/pathway_spec.json \
   /app/output/figure.svg --report /app/output/evidence_ledger.json
 ```
 

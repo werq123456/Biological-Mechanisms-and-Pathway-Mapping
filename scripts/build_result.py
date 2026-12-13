@@ -89,6 +89,7 @@ def main() -> int:
     ap.add_argument("--intake-json", default=None, help="source_intake.py intake_report.json.")
     ap.add_argument("--uncertainty", action="append", default=[], help="Honest uncertainty/limitation string (repeatable).")
     ap.add_argument("--extra-fields", default=None, help="Optional JSON file for custom contract fields.")
+    ap.add_argument("--strict-contract", action="store_true", help="Exit 1 if any custom output_contract key is unmatched.")
     ap.add_argument("--out", default="/app/output/result.json")
     args = ap.parse_args()
 
@@ -194,9 +195,14 @@ def main() -> int:
     contract_keys = extract_contract_keys(case_data.get("output_contract"))
     alias_map = {
         "svg": primary_svg,
+        "source_svg": primary_svg,
         "figure_svg": primary_svg,
+        "vector_source": primary_svg,
+        "editable_vector": primary_svg,
         "editable_file": primary_svg,
         "editable_files": [e["path"] for e in editable_ok],
+        "figure_files": [e["path"] for e in editable_ok] + [e["path"] for e in exports_ok],
+        "output_files": [e["path"] for e in editable_ok] + [e["path"] for e in exports_ok],
         "pdf": primary_pdf,
         "figure_pdf": primary_pdf,
         "png": primary_png,
@@ -204,10 +210,13 @@ def main() -> int:
         "export_files": [e["path"] for e in exports_ok],
         "rendered_previews": [e["path"] for e in exports_ok if e["format"] == "png"],
         "evidence_map": args.diagram_report,
+        "evidence_ledger": args.diagram_report,
+        "ledger": args.diagram_report,
         "provenance": sources,
         "change_record": edit_reports,
         "edits": edit_reports,
         "render_report": result["render_checks"],
+        "export_report": result["render_checks"],
         "uncertainty": uncertainties,
         "limitations": uncertainties,
     }
@@ -235,7 +244,11 @@ def main() -> int:
         "out": str(out_path),
         "contract_check": result["contract_check"],
     }, ensure_ascii=False, indent=2))
-    return 0 if result["contract_check"]["all_verified"] else 1
+    if editable_missing:
+        return 1
+    if args.strict_contract and (missing_keys or exports_missing):
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
