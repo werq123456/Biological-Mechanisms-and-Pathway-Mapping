@@ -1,33 +1,31 @@
-# Biological Mechanism and Pathway Mapping
+# Biological Mechanism & Pathway Mapping (`biological-mechanism-pathway-mapping`)
 
-An Agent Skill for source-grounded mechanism drawing, source-preserving figure edits and charts from supplied data. The diagram helper maps explicit entity and interaction records to named SVG objects and derives its key from the styles actually used. Source locations travel with the editable figure. The export helper checks the PDF and creates a PNG from the same page.
+A pure-vector, evidence-grounded biological mechanism and signaling pathway authoring, source-preserving SVG editing, source-table charting, and multi-panel composition Skill.
 
-## Use
+## Key Capabilities
 
-Open [SKILL.md](SKILL.md) and supply the work order and its original materials. In Harbor the Agent reads the contract in `/input/case.json` and writes the final outputs under `/app/output`. The Skill is installed under `/skills/weekly-skill`. In a standalone checkout the code lives in `scripts/`. Files are local and the scripts require no network access or personal credentials.
+1. **Single-Command Evidence Intake (`scripts/source_intake.py`)**: Computes SHA-256 hashes for all `/input` assets, extracts page-indexed PDF text with figure/table caption detection, crops high-DPI PDF figure panels, summarizes CSV/TSV/XLSX tables, inventories existing `.svg` files, and reports available vector renderers.
+2. **Pure-Vector Biological Pathway Builder (`scripts/diagram.py`)**: Renders layered, Inkscape-compatible, 100% pure-vector SVGs (**zero `<filter>` / `<feDropShadow>`**) featuring subcellular compartments (`membrane` lipid bilayer, `nucleus` dashed double envelope), 11 biological entity kinds, gene/species italics, grouped `complex` subunit pills, PTM state badges (`P`, `Ub`, `Ac`, `Me`), zero-truncation box auto-sizing, 12 typed interactions (activation arrows vs. blunt T-bar inhibition, modification diamonds, transport chevrons, undirected/directed binding), automatic parallel/reciprocal edge offset separation, and self-consistent legends (`node_color` diverging/sequential vector colorbar, `edge_width` scale, PTM & interaction keys).
+3. **Source-Preserving SVG Editing, Multi-Panel Composition & Vector Export (`scripts/artifact.py`)**:
+   - `inspect`: full SVG layer, text, ID, font, and asset audit.
+   - `edit-text` / `edit-attr` / `edit-batch`: surgical edits verified via canonical XML (`c14n`) round-trip reversion (`other_xml_changes: false`).
+   - `compose`: combines 2+ editable SVGs into a layered multi-panel vector figure (`A`, `B`, ...) with collision-safe ID/URL prefixing.
+   - `render`: exports verified 1-page vector PDF + RGB PNG via `inkscape` -> `rsvg-convert` -> `cairosvg` -> `pymupdf`.
+4. **Source-Table Editable Charts (`scripts/chart.py`)**: Plots CSV/TSV tables with Okabe-Ito colorblind-safe styling, exact error intervals, editable SVG text (`svg.fonttype = 'none'`), and row-level `svg_id` provenance (`row-<line>`).
+5. **Dynamic Contract Packaging (`scripts/build_result.py`)**: Populates `/app/output/result.json` covering every `/input/case.json` `output_contract` key, verified SHA-256 artifact records, and honest uncertainties.
 
-| Tool | Runtime |
-|---|---|
-| `scripts/diagram.py` | Python 3.9+ standard library. |
-| `scripts/artifact.py` | `lxml` 4.9+ and `PyMuPDF` 1.23+. Optional Inkscape executable or CairoSVG package. |
-| `scripts/chart.py` | Matplotlib 3.6+. |
-
-Use installed packages first. In a standalone environment, `python -m pip install -r requirements.txt` installs the Python dependencies. SVG uses DejaVu Sans and a Noto Sans fallback. Check coverage when the supplied labels need other alphabets or special characters.
-
-## Minimal example
-
-[The supplied brief](examples/input.md), [mechanism ledger](examples/mechanism.json), and [example editable figure](examples/example.svg) use synthetic placeholders for illustration. Run from the checkout root:
+## Dependencies
 
 ```bash
-python scripts/diagram.py examples/mechanism.json work/demo.svg --report work/evidence.json
-python scripts/artifact.py render work/demo.svg work/demo --dpi 180 \
-  --expect-text "Illustrative signaling map" --report work/export.json
-python scripts/artifact.py edit-text work/demo.svg work/demo-revised.svg \
-  --id node-signal --before "Signal A" --after "Cue A" --report work/change.json
+pip install -r requirements.txt
 ```
 
-This produces an editable SVG, PDF, PNG, evidence JSON and export report. The last command produces a second SVG plus a change report tied to the original checksum. In formal runs, assemble the result fields requested by the case, using the same evidence and export checks. [Graph fields](references/graph.md) · [Chart and edit recipes](references/source-workorders.md)
+`scripts/diagram.py` runs on Python 3.9+ standard library alone; `artifact.py`, `source_intake.py`, and `chart.py` use `lxml`, `PyMuPDF`, `Pillow`, `matplotlib`, and `openpyxl`. Optional system renderers (`inkscape`, `rsvg-convert`, `cairosvg`) are automatically preferred when installed.
 
-## Scope and maintenance
+## Offline Verification (`scripts/self_test.py`)
 
-The Agent interprets the sources and visually reviews the exports. Multi-panel composites, uncommon encodings and native formats can need a case-specific editor or script. Version 1.1.0 adds complete editable label wrapping, same-compartment detours, a unique-substring SVG edit and row IDs for line and scatter markers. Regenerate the sample SVG after changes to the ledger or renderer.
+```bash
+python scripts/self_test.py
+```
+
+Pass `--save-preview-dir /tmp/bio_preview` to export rendered pathway and multi-panel PNGs for visual inspection.

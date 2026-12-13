@@ -1,34 +1,116 @@
 ---
 name: biological-mechanism-pathway-mapping
-description: Draw, reconstruct, or edit source-grounded biological mechanism and pathway figures and their data panels. Use for pathway work orders with biological entities, typed interactions, compartments, figure edits, or traceable chart encodings that require editable vector sources and checked exports.
+description: Draw, reconstruct, compose, or surgically edit source-grounded biological mechanism and signaling pathway figures plus their linked quantitative data panels. Produces 100% pure-vector, layered, natively editable SVG figures (with subcellular compartments, lipid bilayer & nuclear envelope motifs, gene/protein nomenclature italics, PTM badges, multi-subunit complexes, blunt T-bar inhibition vs activation arrows, and self-consistent data colorbars/legends), verified vector PDF and RGB PNG exports, and element-level source provenance ledgers.
 ---
 
-# Biological mechanism and pathway mapping
+# Biological Mechanism & Pathway Mapping Skill
 
-Read the case work order, the actual supplied files and the full output contract. Deliver editable figure(s), requested exports, and source evidence with the case's original field names. Use this skill for drawing or editing a stated mechanism. Take the scientific assertions and values from the case materials.
+Deliver **mechanistically accurate, 100% pure-vector editable** biological pathway diagrams, source-preserving SVG edits, and source-data quantitative panels—backed by element-level evidence ledgers and verified PDF/PNG exports.
 
-## Start from the work order
+> **Paths in Harbor:** Read `/input/case.json`, `task.md`, and real input files under `/input`. Write scratch work under `/app/work` and final deliverables under `/app/output` (including `/app/output/result.json`). Resolve bundled scripts relative to `/skills/weekly-skill/scripts/`.
 
-1. In Harbor, inspect `/input/case.json` and the supplied `task.md`, list the actual input files, read any work order and `environment/resources.yaml` if present. Use `/app/work` for extraction and drafts and `/app/output` for final case artifacts. Resolve the skill files relative to this file (Harbor installs them under `/skills/weekly-skill`). Honor any filenames, paths, canvas constraints and formats in the case. Create `result.json` with the exact `case_id` and contract fields, including an honest provisional status as soon as the contract is understood.
-2. Identify every required panel and whether it is a drawing, a reconstruction, a source-preserving edit, or a chart. For each panel list the source filename and version/hash, exact locator, output path and which original objects or values must survive. Resolve conflicts using the actual source text, figures and data rather than the case label. Keep panel letters and terminology from the work order.
-3. Inspect the primary source where the assertion actually appears. For PDF, use text extraction preserving page boundaries, then render and examine the actual panels and legends. Record PDF page plus figure, panel, table or section. Use OCR only where needed, and visually check important symbols, decimal points, plus/minus signs and superscripts. Record table sheets, ranges or CSV row/column names for values. Mark apparent conflicts, text lost to scanning and ambiguous assignments as unresolved. Do not complete them from memory.
+---
 
-## Draw or reconstruct a mechanism
+## Step 1: Evidence & Asset Intake (Every Case)
 
-- Build an entity and interaction ledger before composing the SVG. Give each state its own stable ID when localization, modification, assembly or time distinguishes it. Preserve the source's species, aliases, family/member and gene/protein distinctions. For edges retain source and target state, relation, effect sign, evidence locator, supported direction, and any qualifications. Keep binding or association undirected when the source does not establish an actor. Separate observed changes, inferred relationships, and causal assertions.
-- Start with layers or lanes for the supplied compartments and place receptors at the actual boundary. Put branches beside the main route, place related parallel states on the same rank, and route feedback around the outside. Draw a transporter or crossing arrow only when transport is supported. Show separate starting and ending locations when the source distinguishes them. Represent a complex as an editable grouped entity and keep required member names visible. Use redundant visual cues for relation type and include the resulting key.
-- Draw with `python scripts/diagram.py mechanism.json figure.svg --report evidence.json` using the [graph fields and example](references/graph.md). Inspect `drawn_geometry` and fix concrete layout warnings before export. The helper wraps full labels and can reroute a blocked connection within its existing lane. Supply explicit waypoints for crossings, parallel interactions and feedback. For richer source conventions or several panels, author equivalent native SVG groups and retain the same ledger.
-- Check the drawing against the source one edge and one location at a time. A label on a nearby branch cannot serve as evidence for another edge. Width, color, shape, size and opacity encode values only if the mapping, domain and units are documented and the actual exported marks obey them. Default categorical styling carries no numeric meaning.
+Run ONE command to hash every real input file, extract page-indexed PDF text with figure/table caption detection, summarize CSV/TSV/XLSX sheets, inventory supplied SVGs, and check installed renderers:
 
-## Preserve an existing figure, or plot supplied data
+```bash
+python /skills/weekly-skill/scripts/source_intake.py inspect \
+  --input-dir /input --work-dir /app/work/intake --render-pages
+```
 
-- For an edit, inventory the original artwork first. Work on a copy in its native structure. Keep unaffected group IDs, object order, transforms, shapes, styling, assets, panels and viewBox. For a unique SVG label edit, the [edit recipe](references/source-workorders.md#bind-a-markup-request-to-the-source-file) checks that reverting the edit recovers the original XML. A literal replacement inside one styled text run can use `--substring`. For other changes, compare the affected XML or native object attributes and render both versions. If a required editable original is absent, identify the missing file and state what part could be reconstructed.
-- For a chart, inventory the actual columns, groups, units, missing values, axis direction and interval type. Preserve the stated order, normalization, denominators, uncertainty semantics and original precision. Read [source data and edit recipes](references/source-workorders.md) for `scripts/chart.py` and native-edit checks. Do not turn screenshot coordinates into exact values when the source table is supplied. Keep the plotted rows, transform or formula and series mapping inspectable.
+Read `/app/work/intake/intake_report.json` and the extracted paper text (`/app/work/intake/pdf_text/*.txt`). If a dense PDF figure or legend needs close visual inspection, crop it at high DPI:
 
-## Export and hand off
+```bash
+python /skills/weekly-skill/scripts/source_intake.py crop \
+  /input/paper.pdf /app/work/crops/fig3.png \
+  --page 5 --rect 60 90 540 460 --dpi 260
+```
 
-1. Keep labels as editable text, shapes as vectors and panels/compartments as named groups. Keep the native editable source whenever the case supplies one. Where the job requests SVG, PNG and PDF, open and check each. `scripts/artifact.py render` converts SVG to a real one-page vector PDF and then derives an RGB PNG from that page. Use the requested dimensions or DPI. Check the report for renderer, PDFs fonts/text, SVG references, pixel dimensions, checksums and color mode. Inspect the rendered image visually for clipping, orphaned labels, glyphs, routing, contrast and match to the source. Correct issues in the source and regenerate derivatives.
-2. Trace every required node, edge, encoded mark and requested modification to exact source locators and actual SVG IDs (or stable native object identifiers). Keep relation definitions and scales beside the figure or in an included data/figure map. For an edit, record object ID, before and after, version and verification. If the work order requests several panels, reconcile each panel, its sources and its final path independently.
-3. Finalize `/app/output/result.json` using all original contract keys and value types. Include actual files and relative paths, case/input identity, version, sources, changes, checks, and unresolved points as allowed by that contract. Report missing material, uncertainty and execution failure separately. Reopen the JSON and every referenced file; avoid empty placeholders and claims of passing unchecked conditions. If an export route fails, retry with another installed renderer and keep successful editable outputs. Use an honest partial status when a required item remains unresolved.
+- **Read actual primary sources:** Never invent pathway steps, gene/protein names, modification sites, expression values, or units from filenames or domain labels.
+- **Plan early, save early:** Map every required panel (new pathway drawing, reconstruction, surgical SVG edit, or source-table chart) and save a verified deliverable + provisional `/app/output/result.json` before spending turns on cosmetic polish.
 
-Python 3.9+ runs the diagram helper without third-party packages. The export helper uses lxml and PyMuPDF; Inkscape or CairoSVG is optional. Charting uses Matplotlib 3.6+. Use installed tools first, as listed by the environment. See [the local quickstart and clearly labeled synthetic example](README.md) for commands and a sample editable SVG.
+---
+
+## Step 2: Choose the Panel Workflow(s)
+
+### Path A — Draw or Reconstruct a Biological Mechanism / Pathway (`scripts/diagram.py`)
+Consult [references/bio_visual_grammar.md](references/bio_visual_grammar.md) and [references/graph_schema.md](references/graph_schema.md).
+1. **Build an evidence-first JSON ledger** (`/app/work/pathway_spec.json`):
+   - **Subcellular topology:** Put `compartments` in back-to-front order (`extracellular`, `cytosol`, `membrane` with `"style": "membrane"` lipid bilayer, nested `nucleus` with `"style": "nucleus"` dashed double envelope). Place transmembrane `receptor` nodes squarely across the membrane band.
+   - **Entity fidelity:** Use distinct IDs for distinct states (e.g., cytosolic monomer vs. phosphorylated nuclear dimer). Use `"italic": true` for gene symbols (human *STAT3*, mouse *Stat3*), upright for proteins (`STAT3`), `"members": [...]` for multi-subunit `complex` boxes, and `"ptms": [{"label":"P","site":"Tyr705"}]` for verified PTM sites. Leave `"auto_size": true` (default) so full biological labels NEVER truncate or clip.
+   - **Typed interaction semantics:** Never use generic arrows for everything—use `activation` (solid arrow), `inhibition` (**blunt T-bar**), `binding` (undirected line unless `"directed": true` is proven), `association` (dashed neutral), `phosphorylation` / `ubiquitination` / `modification` (diamond), `transport` (dashed open arrow across a compartment boundary), `recruitment` (open arrow), `conversion` (dash-dot arrow), or `unknown` (dotted + `?` with explicit `"uncertainty"`). Route feedback loops cleanly around the perimeter with `"via": [[x,y], ...]`.
+   - **Quantitative encoding:** Only use `node_color` (`color_value`), `node_size_scale` (`size_value`), or `edge_width` (`value`) when exact source numbers exist; `diagram.py` draws self-consistent vector colorbars and scale keys automatically.
+   - **Pure vector rule:** `diagram.py` uses ZERO SVG `<filter>` / `<feDropShadow>` effects so vector output renders crisply across Inkscape, `rsvg-convert`, CairoSVG, and PyMuPDF.
+2. **Generate editable SVG + evidence ledger:**
+   ```bash
+   python /skills/weekly-skill/scripts/diagram.py \
+     /app/work/pathway_spec.json /app/output/figure.svg \
+     --report /app/output/evidence_ledger.json
+   ```
+   Review `layout_warnings` (advisory) and adjust coordinates or `via` / `label_at` if any crossing or overlap hurts readability.
+
+### Path B — Source-Preserving Surgical Edit of an Existing SVG (`scripts/artifact.py`)
+Never redraw an existing editable `.svg` from scratch when targeted edits are requested! See [references/source_edits_and_charts.md](references/source_edits_and_charts.md):
+```bash
+python /skills/weekly-skill/scripts/artifact.py inspect /input/original.svg \
+  --report /app/work/svg_inventory.json
+
+# Single text edit (--substring for partial run), edit-attr, or edit-batch:
+python /skills/weekly-skill/scripts/artifact.py edit-text \
+  /input/original.svg /app/output/edited.svg \
+  --id target-id --before "Old Label" --after "New Label" \
+  --report /app/output/edit_report.json
+```
+Every edit verifies canonical XML (`c14n`) identity after reverting the requested change (`other_xml_changes: false`).
+
+### Path C — Plot Quantitative Data Panels Directly from Source Tables (`scripts/chart.py`)
+Never read points off a bitmap screenshot when CSV/TSV/XLSX data is supplied:
+```bash
+python /skills/weekly-skill/scripts/chart.py \
+  /input/assay_data.csv /app/output/panel_b.svg \
+  --report /app/output/chart_report.json \
+  --kind bar --x condition --x-type category --y value --series group \
+  --lower ci_low --upper ci_high \
+  --title "Measured Response (n=4)" --xlabel "Condition" --ylabel "Response (unit)"
+```
+*(Keeps all text editable with `svg.fonttype='none'`, tags every bar/marker with `row-<line>`, supports `--log-y`, `--hline`, `--panel-label`, `--tsv`, and `--skip-missing`.)*
+
+### Path D — Combine Multi-Panel Figures (`scripts/artifact.py compose`)
+When a work order requests multi-panel figures (e.g., Panel A pathway + Panel B data chart), merge them into one layered, fully editable SVG with bold panel letters and collision-safe ID prefixing:
+```bash
+python /skills/weekly-skill/scripts/artifact.py compose \
+  --panel A=/app/work/panel_a.svg --panel B=/app/work/panel_b.svg \
+  --cols 2 --out /app/output/figure.svg --report /app/output/compose_report.json
+```
+
+---
+
+## Step 3: Render Verified PDF/PNG, Visually Inspect, & Package `result.json`
+
+1. **Render every final SVG to a verified 1-page vector PDF and RGB PNG:**
+   ```bash
+   python /skills/weekly-skill/scripts/artifact.py render \
+     /app/output/figure.svg /app/output/figure \
+     --dpi 300 --expect-text "STAT3" --report /app/output/render_report.json
+   ```
+   **Visually inspect the rendered PNG** for clipped text, crossing arrows, wrong T-bar vs. arrow endpoints, compartment boundaries, legend clarity, and fidelity to the primary paper. Fix any issue in the source JSON/SVG and re-render.
+2. **Assemble `/app/output/result.json` honoring all `/input/case.json` `output_contract` fields:**
+   ```bash
+   python /skills/weekly-skill/scripts/build_result.py \
+     --case-json /input/case.json \
+     --svg /app/output/figure.svg \
+     --diagram-report /app/output/evidence_ledger.json \
+     --render-report /app/output/render_report.json \
+     --chart-report /app/output/chart_report.json \
+     --edit-report /app/output/edit_report.json \
+     --intake-json /app/work/intake/intake_report.json \
+     --out /app/output/result.json
+   ```
+
+---
+
+## Hard Scientific & Honesty Guardrails
+- **Never fabricate mechanisms, sites, error bars, or citations:** Mark unconfirmed branches, missing directions, or absent source files honestly in `uncertainty` and `result.json` (use `status: "partial"` if a required input is unavailable).
+- **Keep everything natively editable:** Always deliver layered vector `.svg` alongside `.pdf` and `.png`; never flatten editable vector layers into raster screenshots to hide layout flaws.

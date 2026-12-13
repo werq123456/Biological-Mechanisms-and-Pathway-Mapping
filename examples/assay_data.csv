@@ -1,0 +1,7 @@
+condition,genotype,socs3_mrna_fold,ci_low,ci_high
+Unstimulated,WT,1.00,0.88,1.12
+Unstimulated,STAT3-KO,0.94,0.82,1.06
+IL-6 (1 h),WT,4.85,4.35,5.35
+IL-6 (1 h),STAT3-KO,1.18,1.01,1.35
+IL-6 (4 h),WT,3.12,2.78,3.46
+IL-6 (4 h),STAT3-KO,1.09,0.95,1.23
