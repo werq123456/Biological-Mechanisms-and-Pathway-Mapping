@@ -1,0 +1,231 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1160" height="774" viewBox="0 0 1160 774" role="img" aria-labelledby="diagram-title">
+  <title id="diagram-title">IL-6 / JAK-STAT3 Signaling &amp; SOCS3 Negative Feedback Circuit</title>
+  <metadata>biological-mechanism-pathway-mapping 2.0.0</metadata>
+  <g id="layer-compartments" inkscape:groupmode="layer" inkscape:label="Page and compartments">
+    <rect x="0" y="0" width="1160" height="774" fill="#ffffff" />
+    <g id="compartment-extracellular" data-evidence="S0">
+      <title>Extracellular Space</title>
+      <rect x="28" y="92" width="1104" height="106" rx="12" fill="#f4f8fc" stroke="#b7c6d1" stroke-width="1.2" />
+      <text x="44" y="116" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" fill="#334e68" text-anchor="start" font-weight="700">Extracellular Space</text>
+    </g>
+    <g id="compartment-cytosol" data-evidence="S0">
+      <title>Cytosol</title>
+      <rect x="28" y="240" width="1104" height="392" rx="12" fill="#f8fafc" stroke="#b7c6d1" stroke-width="1.2" />
+      <text x="44" y="264" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" fill="#334e68" text-anchor="start" font-weight="700">Cytosol</text>
+    </g>
+    <g id="compartment-membrane" data-evidence="S0">
+      <title>Plasma Membrane</title>
+      <rect x="28" y="200" width="1104" height="38" rx="6" fill="#dceaf0" stroke="none" />
+      <line x1="32" y1="203" x2="1128" y2="203" stroke="#5a8da3" stroke-width="2.0" />
+      <line x1="32" y1="235" x2="1128" y2="235" stroke="#5a8da3" stroke-width="2.0" />
+      <path d="M36.00,219.00 L41.00,219.00 M47.00,219.00 L52.00,219.00 M58.00,219.00 L63.00,219.00 M69.00,219.00 L74.00,219.00 M80.00,219.00 L85.00,219.00 M91.00,219.00 L96.00,219.00 M102.00,219.00 L107.00,219.00 M113.00,219.00 L118.00,219.00 M124.00,219.00 L129.00,219.00 M135.00,219.00 L140.00,219.00 M146.00,219.00 L151.00,219.00 M157.00,219.00 L162.00,219.00 M168.00,219.00 L173.00,219.00 M179.00,219.00 L184.00,219.00 M190.00,219.00 L195.00,219.00 M201.00,219.00 L206.00,219.00 M212.00,219.00 L217.00,219.00 M223.00,219.00 L228.00,219.00 M234.00,219.00 L239.00,219.00 M245.00,219.00 L250.00,219.00 M256.00,219.00 L261.00,219.00 M267.00,219.00 L272.00,219.00 M278.00,219.00 L283.00,219.00 M289.00,219.00 L294.00,219.00 M300.00,219.00 L305.00,219.00 M311.00,219.00 L316.00,219.00 M322.00,219.00 L327.00,219.00 M333.00,219.00 L338.00,219.00 M344.00,219.00 L349.00,219.00 M355.00,219.00 L360.00,219.00 M366.00,219.00 L371.00,219.00 M377.00,219.00 L382.00,219.00 M388.00,219.00 L393.00,219.00 M399.00,219.00 L404.00,219.00 M410.00,219.00 L415.00,219.00 M421.00,219.00 L426.00,219.00 M432.00,219.00 L437.00,219.00 M443.00,219.00 L448.00,219.00 M454.00,219.00 L459.00,219.00 M465.00,219.00 L470.00,219.00 M476.00,219.00 L481.00,219.00 M487.00,219.00 L492.00,219.00 M498.00,219.00 L503.00,219.00 M509.00,219.00 L514.00,219.00 M520.00,219.00 L525.00,219.00 M531.00,219.00 L536.00,219.00 M542.00,219.00 L547.00,219.00 M553.00,219.00 L558.00,219.00 M564.00,219.00 L569.00,219.00 M575.00,219.00 L580.00,219.00 M586.00,219.00 L591.00,219.00 M597.00,219.00 L602.00,219.00 M608.00,219.00 L613.00,219.00 M619.00,219.00 L624.00,219.00 M630.00,219.00 L635.00,219.00 M641.00,219.00 L646.00,219.00 M652.00,219.00 L657.00,219.00 M663.00,219.00 L668.00,219.00 M674.00,219.00 L679.00,219.00 M685.00,219.00 L690.00,219.00 M696.00,219.00 L701.00,219.00 M707.00,219.00 L712.00,219.00 M718.00,219.00 L723.00,219.00 M729.00,219.00 L734.00,219.00 M740.00,219.00 L745.00,219.00 M751.00,219.00 L756.00,219.00 M762.00,219.00 L767.00,219.00 M773.00,219.00 L778.00,219.00 M784.00,219.00 L789.00,219.00 M795.00,219.00 L800.00,219.00 M806.00,219.00 L811.00,219.00 M817.00,219.00 L822.00,219.00 M828.00,219.00 L833.00,219.00 M839.00,219.00 L844.00,219.00 M850.00,219.00 L855.00,219.00 M861.00,219.00 L866.00,219.00 M872.00,219.00 L877.00,219.00 M883.00,219.00 L888.00,219.00 M894.00,219.00 L899.00,219.00 M905.00,219.00 L910.00,219.00 M916.00,219.00 L921.00,219.00 M927.00,219.00 L932.00,219.00 M938.00,219.00 L943.00,219.00 M949.00,219.00 L954.00,219.00 M960.00,219.00 L965.00,219.00 M971.00,219.00 L976.00,219.00 M982.00,219.00 L987.00,219.00 M993.00,219.00 L998.00,219.00 M1004.00,219.00 L1009.00,219.00 M1015.00,219.00 L1020.00,219.00 M1026.00,219.00 L1031.00,219.00 M1037.00,219.00 L1042.00,219.00 M1048.00,219.00 L1053.00,219.00 M1059.00,219.00 L1064.00,219.00 M1070.00,219.00 L1075.00,219.00 M1081.00,219.00 L1086.00,219.00 M1092.00,219.00 L1097.00,219.00 M1103.00,219.00 L1108.00,219.00 M1114.00,219.00 L1119.00,219.00" fill="none" stroke="#8cb4c7" stroke-width="1.0" />
+      <text x="42" y="223.5" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#254c5e" text-anchor="start" font-weight="700">Plasma Membrane</text>
+    </g>
+    <g id="compartment-nucleus" data-evidence="S0">
+      <title>Nucleus</title>
+      <rect x="660" y="294" width="444" height="314" rx="8" fill="#f4f0fb" stroke="none" />
+      <path d="M660.00,294.00 L671.00,294.00 M676.00,294.00 L687.00,294.00 M692.00,294.00 L703.00,294.00 M708.00,294.00 L719.00,294.00 M724.00,294.00 L735.00,294.00 M740.00,294.00 L751.00,294.00 M756.00,294.00 L767.00,294.00 M772.00,294.00 L783.00,294.00 M788.00,294.00 L799.00,294.00 M804.00,294.00 L815.00,294.00 M820.00,294.00 L831.00,294.00 M836.00,294.00 L847.00,294.00 M852.00,294.00 L863.00,294.00 M868.00,294.00 L879.00,294.00 M884.00,294.00 L895.00,294.00 M900.00,294.00 L911.00,294.00 M916.00,294.00 L927.00,294.00 M932.00,294.00 L943.00,294.00 M948.00,294.00 L959.00,294.00 M964.00,294.00 L975.00,294.00 M980.00,294.00 L991.00,294.00 M996.00,294.00 L1007.00,294.00 M1012.00,294.00 L1023.00,294.00 M1028.00,294.00 L1039.00,294.00 M1044.00,294.00 L1055.00,294.00 M1060.00,294.00 L1071.00,294.00 M1076.00,294.00 L1087.00,294.00 M1092.00,294.00 L1103.00,294.00 M1104.00,298.00 L1104.00,309.00 M1104.00,314.00 L1104.00,325.00 M1104.00,330.00 L1104.00,341.00 M1104.00,346.00 L1104.00,357.00 M1104.00,362.00 L1104.00,373.00 M1104.00,378.00 L1104.00,389.00 M1104.00,394.00 L1104.00,405.00 M1104.00,410.00 L1104.00,421.00 M1104.00,426.00 L1104.00,437.00 M1104.00,442.00 L1104.00,453.00 M1104.00,458.00 L1104.00,469.00 M1104.00,474.00 L1104.00,485.00 M1104.00,490.00 L1104.00,501.00 M1104.00,506.00 L1104.00,517.00 M1104.00,522.00 L1104.00,533.00 M1104.00,538.00 L1104.00,549.00 M1104.00,554.00 L1104.00,565.00 M1104.00,570.00 L1104.00,581.00 M1104.00,586.00 L1104.00,597.00 M1104.00,602.00 L1104.00,608.00 L1099.00,608.00 M1094.00,608.00 L1083.00,608.00 M1078.00,608.00 L1067.00,608.00 M1062.00,608.00 L1051.00,608.00 M1046.00,608.00 L1035.00,608.00 M1030.00,608.00 L1019.00,608.00 M1014.00,608.00 L1003.00,608.00 M998.00,608.00 L987.00,608.00 M982.00,608.00 L971.00,608.00 M966.00,608.00 L955.00,608.00 M950.00,608.00 L939.00,608.00 M934.00,608.00 L923.00,608.00 M918.00,608.00 L907.00,608.00 M902.00,608.00 L891.00,608.00 M886.00,608.00 L875.00,608.00 M870.00,608.00 L859.00,608.00 M854.00,608.00 L843.00,608.00 M838.00,608.00 L827.00,608.00 M822.00,608.00 L811.00,608.00 M806.00,608.00 L795.00,608.00 M790.00,608.00 L779.00,608.00 M774.00,608.00 L763.00,608.00 M758.00,608.00 L747.00,608.00 M742.00,608.00 L731.00,608.00 M726.00,608.00 L715.00,608.00 M710.00,608.00 L699.00,608.00 M694.00,608.00 L683.00,608.00 M678.00,608.00 L667.00,608.00 M662.00,608.00 L660.00,608.00 L660.00,599.00 M660.00,594.00 L660.00,583.00 M660.00,578.00 L660.00,567.00 M660.00,562.00 L660.00,551.00 M660.00,546.00 L660.00,535.00 M660.00,530.00 L660.00,519.00 M660.00,514.00 L660.00,503.00 M660.00,498.00 L660.00,487.00 M660.00,482.00 L660.00,471.00 M660.00,466.00 L660.00,455.00 M660.00,450.00 L660.00,439.00 M660.00,434.00 L660.00,423.00 M660.00,418.00 L660.00,407.00 M660.00,402.00 L660.00,391.00 M660.00,386.00 L660.00,375.00 M660.00,370.00 L660.00,359.00 M660.00,354.00 L660.00,343.00 M660.00,338.00 L660.00,327.00 M660.00,322.00 L660.00,311.00 M660.00,306.00 L660.00,295.00" fill="none" stroke="#7c5fb5" stroke-width="2.0" stroke-linecap="round" />
+      <path d="M665.00,299.00 L676.00,299.00 M681.00,299.00 L692.00,299.00 M697.00,299.00 L708.00,299.00 M713.00,299.00 L724.00,299.00 M729.00,299.00 L740.00,299.00 M745.00,299.00 L756.00,299.00 M761.00,299.00 L772.00,299.00 M777.00,299.00 L788.00,299.00 M793.00,299.00 L804.00,299.00 M809.00,299.00 L820.00,299.00 M825.00,299.00 L836.00,299.00 M841.00,299.00 L852.00,299.00 M857.00,299.00 L868.00,299.00 M873.00,299.00 L884.00,299.00 M889.00,299.00 L900.00,299.00 M905.00,299.00 L916.00,299.00 M921.00,299.00 L932.00,299.00 M937.00,299.00 L948.00,299.00 M953.00,299.00 L964.00,299.00 M969.00,299.00 L980.00,299.00 M985.00,299.00 L996.00,299.00 M1001.00,299.00 L1012.00,299.00 M1017.00,299.00 L1028.00,299.00 M1033.00,299.00 L1044.00,299.00 M1049.00,299.00 L1060.00,299.00 M1065.00,299.00 L1076.00,299.00 M1081.00,299.00 L1092.00,299.00 M1097.00,299.00 L1099.00,299.00 L1099.00,308.00 M1099.00,313.00 L1099.00,324.00 M1099.00,329.00 L1099.00,340.00 M1099.00,345.00 L1099.00,356.00 M1099.00,361.00 L1099.00,372.00 M1099.00,377.00 L1099.00,388.00 M1099.00,393.00 L1099.00,404.00 M1099.00,409.00 L1099.00,420.00 M1099.00,425.00 L1099.00,436.00 M1099.00,441.00 L1099.00,452.00 M1099.00,457.00 L1099.00,468.00 M1099.00,473.00 L1099.00,484.00 M1099.00,489.00 L1099.00,500.00 M1099.00,505.00 L1099.00,516.00 M1099.00,521.00 L1099.00,532.00 M1099.00,537.00 L1099.00,548.00 M1099.00,553.00 L1099.00,564.00 M1099.00,569.00 L1099.00,580.00 M1099.00,585.00 L1099.00,596.00 M1099.00,601.00 L1099.00,603.00 L1090.00,603.00 M1085.00,603.00 L1074.00,603.00 M1069.00,603.00 L1058.00,603.00 M1053.00,603.00 L1042.00,603.00 M1037.00,603.00 L1026.00,603.00 M1021.00,603.00 L1010.00,603.00 M1005.00,603.00 L994.00,603.00 M989.00,603.00 L978.00,603.00 M973.00,603.00 L962.00,603.00 M957.00,603.00 L946.00,603.00 M941.00,603.00 L930.00,603.00 M925.00,603.00 L914.00,603.00 M909.00,603.00 L898.00,603.00 M893.00,603.00 L882.00,603.00 M877.00,603.00 L866.00,603.00 M861.00,603.00 L850.00,603.00 M845.00,603.00 L834.00,603.00 M829.00,603.00 L818.00,603.00 M813.00,603.00 L802.00,603.00 M797.00,603.00 L786.00,603.00 M781.00,603.00 L770.00,603.00 M765.00,603.00 L754.00,603.00 M749.00,603.00 L738.00,603.00 M733.00,603.00 L722.00,603.00 M717.00,603.00 L706.00,603.00 M701.00,603.00 L690.00,603.00 M685.00,603.00 L674.00,603.00 M669.00,603.00 L665.00,603.00 L665.00,596.00 M665.00,591.00 L665.00,580.00 M665.00,575.00 L665.00,564.00 M665.00,559.00 L665.00,548.00 M665.00,543.00 L665.00,532.00 M665.00,527.00 L665.00,516.00 M665.00,511.00 L665.00,500.00 M665.00,495.00 L665.00,484.00 M665.00,479.00 L665.00,468.00 M665.00,463.00 L665.00,452.00 M665.00,447.00 L665.00,436.00 M665.00,431.00 L665.00,420.00 M665.00,415.00 L665.00,404.00 M665.00,399.00 L665.00,388.00 M665.00,383.00 L665.00,372.00 M665.00,367.00 L665.00,356.00 M665.00,351.00 L665.00,340.00 M665.00,335.00 L665.00,324.00 M665.00,319.00 L665.00,308.00 M665.00,303.00 L665.00,299.00" fill="none" stroke="#b09ad6" stroke-width="1.2" stroke-linecap="round" />
+      <text x="678" y="320" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" fill="#4c3575" text-anchor="start" font-weight="700">Nucleus</text>
+    </g>
+  </g>
+  <g id="layer-interactions" inkscape:groupmode="layer" inkscape:label="Interactions">
+    <g id="edge-e_il6_rec" data-evidence="S1" data-relation="activation" data-end-mark="arrow" data-from="il6" data-to="il6r_gp130">
+      <title>e_il6_rec</title>
+      <polyline points="285.00,172.00 285.00,187.20" fill="none" stroke="#15694e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      <polygon points="285.00,195.00 279.60,183.00 290.40,183.00" fill="#15694e" />
+    </g>
+    <g id="edge-e_rec_jak" data-evidence="S2" data-relation="activation" data-end-mark="arrow" data-from="il6r_gp130" data-to="jak12">
+      <title>activates</title>
+      <polyline points="285.00,243.00 285.00,301.20" fill="none" stroke="#15694e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      <polygon points="285.00,309.00 279.60,297.00 290.40,297.00" fill="#15694e" />
+    </g>
+    <g id="edge-e_jak_stat3" data-evidence="S2" data-relation="phosphorylation" data-end-mark="diamond" data-from="jak12" data-to="stat3_cyto">
+      <title>p-Tyr705</title>
+      <polyline points="285.00,363.00 285.00,421.50" fill="none" stroke="#6f42c1" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M285.00,433.50 L279.60,427.50 L285.00,421.50 L290.40,427.50 Z" stroke="#6f42c1" stroke-width="1.8" stroke-linejoin="round" fill="#ffffff" />
+    </g>
+    <g id="edge-e_stat3_import" data-evidence="S3" data-relation="transport" data-end-mark="open" data-from="stat3_cyto" data-to="stat3_dimer">
+      <title>dimerization &amp; nuclear import</title>
+      <path d="M369.00,466.00 L377.00,466.00 M381.00,466.00 L389.00,466.00 M393.00,466.00 L401.00,466.00 M405.00,466.00 L413.00,466.00 M417.00,466.00 L425.00,466.00 M429.00,466.00 L437.00,466.00 M441.00,466.00 L449.00,466.00 M453.00,466.00 L461.00,466.00 M465.00,466.00 L473.00,466.00 M477.00,466.00 L485.00,466.00 M489.00,466.00 L497.00,466.00 M501.00,466.00 L509.00,466.00 M513.00,466.00 L521.00,466.00 M525.00,466.00 L533.00,466.00 M537.00,466.00 L545.00,466.00 M549.00,466.00 L557.00,466.00 M560.00,465.00 L560.00,457.00 M560.00,453.00 L560.00,445.00 M560.00,441.00 L560.00,433.00 M560.00,429.00 L560.00,421.00 M560.00,417.00 L560.00,409.00 M560.00,405.00 L560.00,397.00 M560.00,393.00 L560.00,385.00 M560.00,381.00 L560.00,378.00 L565.00,378.00 M569.00,378.00 L577.00,378.00 M581.00,378.00 L589.00,378.00 M593.00,378.00 L601.00,378.00 M605.00,378.00 L613.00,378.00 M617.00,378.00 L625.00,378.00 M629.00,378.00 L637.00,378.00 M641.00,378.00 L649.00,378.00 M653.00,378.00 L661.00,378.00 M665.00,378.00 L673.00,378.00 M677.00,378.00 L685.00,378.00 M689.00,378.00 L697.00,378.00 M701.00,378.00 L709.00,378.00 M713.00,378.00 L721.00,378.00 M725.00,378.00 L733.00,378.00 M737.00,378.00 L745.00,378.00 M749.00,378.00 L757.00,378.00 M761.00,378.00 L769.00,378.00 M773.00,378.00 L780.00,378.00" data-dash-pattern="8 4" fill="none" stroke="#0e6b85" stroke-width="2.3" stroke-linejoin="round" />
+      <polyline points="768.00,383.40 780.00,378.00 768.00,372.60" fill="none" stroke="#0e6b85" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" />
+    </g>
+    <g id="edge-e_dimer_socs3" data-evidence="S3" data-relation="activation" data-end-mark="arrow" data-from="stat3_dimer" data-to="socs3_gene">
+      <title>transcription</title>
+      <polyline points="882.00,414.00 882.00,499.20" fill="none" stroke="#15694e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      <polygon points="882.00,507.00 876.60,495.00 887.40,495.00" fill="#15694e" />
+    </g>
+    <g id="edge-e_socs3_export" data-evidence="S4" data-relation="conversion" data-end-mark="arrow" data-from="socs3_gene" data-to="socs3_prot">
+      <title>expression</title>
+      <path d="M798.00,534.00 L788.00,534.00 M785.00,534.00 L783.00,534.00 M780.00,534.00 L770.00,534.00 M767.00,534.00 L765.00,534.00 M762.00,534.00 L752.00,534.00 M749.00,534.00 L747.00,534.00 M744.00,534.00 L734.00,534.00 M731.00,534.00 L729.00,534.00 M726.00,534.00 L716.00,534.00 M713.00,534.00 L711.00,534.00 M708.00,534.00 L698.00,534.00 M695.00,534.00 L693.00,534.00 M690.00,534.00 L680.00,534.00 M677.00,534.00 L675.00,534.00 M672.00,534.00 L662.00,534.00 M659.00,534.00 L657.00,534.00 M654.00,534.00 L645.00,534.00 L645.00,535.00 M645.00,538.00 L645.00,540.00 M645.00,543.00 L645.00,553.00 M645.00,556.00 L645.00,558.00 M642.00,558.00 L632.00,558.00 M629.00,558.00 L627.00,558.00 M624.00,558.00 L614.00,558.00 M611.00,558.00 L609.00,558.00" data-dash-pattern="10 3 2 3" fill="none" stroke="#475f78" stroke-width="2.3" stroke-linejoin="round" />
+      <polygon points="599.00,558.00 611.00,552.60 611.00,563.40" fill="#475f78" />
+    </g>
+    <g id="edge-e_socs3_inhib_jak" data-evidence="S4" data-relation="inhibition" data-end-mark="bar" data-from="socs3_prot" data-to="jak12">
+      <title>negative feedback</title>
+      <polyline points="425.00,558.00 112.00,558.00 112.00,336.00 195.50,336.00" fill="none" stroke="#b02a37" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline points="195.50,344.00 195.50,328.00" fill="none" stroke="#b02a37" stroke-width="3" stroke-linecap="round" />
+    </g>
+    <g id="edge-e_putative_mapk" data-evidence="S5 LINK" data-source-from="LINK:2:from" data-source-to="LINK:2:to" data-source-relation="LINK:2:relation" data-relation="association" data-end-mark="none" data-from="stat3_dimer" data-to="mapk_branch">
+      <title>crosstalk</title>
+      <desc>Hypothesized branch; direct phosphorylation not verified in Item 5</desc>
+      <path d="M780.00,354.72 L776.10,353.83 M772.20,352.94 L768.30,352.05 M764.40,351.16 L760.50,350.27 M756.60,349.38 L752.70,348.49 M748.80,347.60 L744.90,346.71 M741.00,345.82 L737.10,344.93 M733.20,344.04 L729.30,343.15 M725.40,342.26 L721.50,341.37 M717.60,340.48 L713.71,339.58 M709.81,338.69 L705.91,337.80 M702.01,336.91 L698.11,336.02 M694.11,336.00 L690.11,336.00 M686.11,336.00 L682.11,336.00 M678.11,336.00 L674.11,336.00 M670.11,336.00 L666.11,336.00 M662.11,336.00 L658.11,336.00 M654.11,336.00 L650.11,336.00 M646.11,336.00 L642.11,336.00 M638.11,336.00 L634.11,336.00 M630.11,336.00 L626.11,336.00 M622.11,336.00 L618.11,336.00 M614.11,336.00 L610.11,336.00 M606.11,336.00 L602.11,336.00 M598.11,336.00 L598.00,336.00" data-dash-pattern="4 4" fill="none" stroke="#5b6778" stroke-width="2.3" stroke-linejoin="round" />
+    </g>
+  </g>
+  <g id="layer-entities" inkscape:groupmode="layer" inkscape:label="Entities">
+    <g id="node-il6" data-evidence="S1" data-kind="ligand" data-compartment="extracellular" data-color-state="unmeasured">
+      <title>IL-6</title>
+      <rect x="212.00" y="120.00" width="146.00" height="52.00" rx="22" fill="#ffffff" stroke="#4e7328" stroke-width="1.8" />
+      <text x="285" y="141.75" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#182b3a" text-anchor="middle" font-weight="600">IL-6</text>
+      <text x="285" y="161.75" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="11" fill="#475569" text-anchor="middle">Cytokine ligand</text>
+    </g>
+    <g id="node-il6r_gp130" data-evidence="S1 S2" data-kind="receptor" data-compartment="membrane" data-color-state="unmeasured">
+      <title>IL-6R / gp130</title>
+      <rect x="198.00" y="195.00" width="174.00" height="48.00" rx="10" fill="#ffffff" stroke="#0f6e78" stroke-width="1.8" />
+      <text x="285" y="222.25" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#182b3a" text-anchor="middle" font-weight="600">IL-6R / gp130</text>
+    </g>
+    <g id="node-jak12" data-evidence="S2 S4 DATA" data-source-color-value="DATA:2:log2FC" data-kind="protein" data-compartment="cytosol" data-color-value="0.4">
+      <title>JAK1 / JAK2</title>
+      <rect x="201.00" y="309.00" width="168.00" height="54.00" rx="12" fill="#ecd3d6" stroke="#1d5c8c" stroke-width="1.8" />
+      <text x="285" y="331.75" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#000000" text-anchor="middle" font-weight="600">JAK1 / JAK2</text>
+      <text x="285" y="351.75" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="11" fill="#475569" text-anchor="middle">Tyrosine kinase</text>
+    </g>
+    <g id="node-stat3_cyto" data-evidence="S2 S3 DATA" data-source-color-value="DATA:3:log2FC" data-kind="protein" data-compartment="cytosol" data-color-value="1.2">
+      <title>STAT3</title>
+      <rect x="201.00" y="439.00" width="168.00" height="54.00" rx="12" fill="#d68c95" stroke="#1d5c8c" stroke-width="1.8" />
+      <text x="285" y="461.75" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#000000" text-anchor="middle" font-weight="600">STAT3</text>
+      <text x="285" y="481.75" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="11" fill="#475569" text-anchor="middle">Cytosolic monomer</text>
+    </g>
+    <g id="node-stat3_dimer" data-evidence="S3 DATA" data-source-color-value="DATA:4:log2FC" data-kind="complex" data-compartment="nucleus" data-color-value="1.8">
+      <title>STAT3 Homodimer</title>
+      <rect x="780.00" y="342.00" width="204.00" height="72.00" rx="8" fill="#c55664" stroke="#1e6b58" stroke-width="1.8" />
+      <rect x="784.00" y="346.00" width="196.00" height="64.00" rx="6" fill="none" stroke="#1e6b58" stroke-width="0.9" />
+      <text x="882" y="368.25" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#000000" text-anchor="middle" font-weight="600">STAT3 Homodimer</text>
+      <rect x="819.43" y="381.25" width="59.57" height="19" rx="9" fill="#ffffff" stroke="#1e6b58" stroke-width="1.1" />
+      <text x="849.215" y="394.75" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#1e293b" text-anchor="middle" font-weight="600">p-STAT3</text>
+      <rect x="885.00" y="381.25" width="59.57" height="19" rx="9" fill="#ffffff" stroke="#1e6b58" stroke-width="1.1" />
+      <text x="914.785" y="394.75" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#1e293b" text-anchor="middle" font-weight="600">p-STAT3</text>
+    </g>
+    <g id="node-socs3_gene" data-evidence="S3 S4 DATA" data-source-color-value="DATA:5:log2FC" data-kind="gene" data-compartment="nucleus" data-color-value="2.3">
+      <title>SOCS3</title>
+      <rect x="798.00" y="507.00" width="168.00" height="54.00" rx="4" fill="#b82a3b" stroke="#6b3fa0" stroke-width="1.8" />
+      <text x="882" y="529.75" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="600" font-style="italic">SOCS3</text>
+      <text x="882" y="549.75" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">Human target gene</text>
+    </g>
+    <g id="node-socs3_prot" data-evidence="S4 DATA" data-source-color-value="DATA:6:log2FC" data-kind="protein" data-compartment="cytosol" data-color-value="2.1">
+      <title>SOCS3 Protein</title>
+      <rect x="425.00" y="531.00" width="174.00" height="54.00" rx="12" fill="#bd3c4c" stroke="#1d5c8c" stroke-width="1.8" />
+      <text x="512" y="553.75" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="600">SOCS3 Protein</text>
+      <text x="512" y="573.75" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="11" fill="#e2e8f0" text-anchor="middle">Feedback inhibitor</text>
+    </g>
+    <g id="node-mapk_branch" data-evidence="S5" data-kind="process" data-compartment="cytosol" data-color-state="unmeasured">
+      <title>MAPK / ERK Branch</title>
+      <desc>Putative crosstalk not directly measured in this assay (Item 5)</desc>
+      <rect x="426.00" y="312.00" width="172.00" height="48.00" rx="6" fill="#ffffff" stroke="none" />
+      <path d="M426.00,312.00 L432.00,312.00 M436.00,312.00 L442.00,312.00 M446.00,312.00 L452.00,312.00 M456.00,312.00 L462.00,312.00 M466.00,312.00 L472.00,312.00 M476.00,312.00 L482.00,312.00 M486.00,312.00 L492.00,312.00 M496.00,312.00 L502.00,312.00 M506.00,312.00 L512.00,312.00 M516.00,312.00 L522.00,312.00 M526.00,312.00 L532.00,312.00 M536.00,312.00 L542.00,312.00 M546.00,312.00 L552.00,312.00 M556.00,312.00 L562.00,312.00 M566.00,312.00 L572.00,312.00 M576.00,312.00 L582.00,312.00 M586.00,312.00 L592.00,312.00 M596.00,312.00 L598.00,312.00 L598.00,316.00 M598.00,320.00 L598.00,326.00 M598.00,330.00 L598.00,336.00 M598.00,340.00 L598.00,346.00 M598.00,350.00 L598.00,356.00 M598.00,360.00 L592.00,360.00 M588.00,360.00 L582.00,360.00 M578.00,360.00 L572.00,360.00 M568.00,360.00 L562.00,360.00 M558.00,360.00 L552.00,360.00 M548.00,360.00 L542.00,360.00 M538.00,360.00 L532.00,360.00 M528.00,360.00 L522.00,360.00 M518.00,360.00 L512.00,360.00 M508.00,360.00 L502.00,360.00 M498.00,360.00 L492.00,360.00 M488.00,360.00 L482.00,360.00 M478.00,360.00 L472.00,360.00 M468.00,360.00 L462.00,360.00 M458.00,360.00 L452.00,360.00 M448.00,360.00 L442.00,360.00 M438.00,360.00 L432.00,360.00 M428.00,360.00 L426.00,360.00 L426.00,356.00 M426.00,352.00 L426.00,346.00 M426.00,342.00 L426.00,336.00 M426.00,332.00 L426.00,326.00 M426.00,322.00 L426.00,316.00" fill="none" stroke="#475569" stroke-width="1.8" stroke-linecap="round" />
+      <text x="512" y="338.9" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" fill="#182b3a" text-anchor="middle" font-weight="600">MAPK / ERK Branch</text>
+    </g>
+  </g>
+  <g id="layer-badges" inkscape:groupmode="layer" inkscape:label="PTM badges">
+    <g id="ptm-stat3_cyto-1" data-ptm="P:Tyr705" data-node="stat3_cyto" data-evidence="S2 S3 DATA">
+      <rect x="311.65" y="427.00" width="61.35" height="20.00" rx="10" fill="#fef08a" stroke="#a16207" stroke-width="1.4" />
+      <text x="342.325" y="440.8" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#713f12" text-anchor="middle" font-weight="700">P:Tyr705</text>
+    </g>
+    <g id="ptm-stat3_dimer-1" data-ptm="P" data-node="stat3_dimer" data-evidence="S3 DATA">
+      <rect x="966.00" y="330.00" width="22.00" height="20.00" rx="10" fill="#fef08a" stroke="#a16207" stroke-width="1.4" />
+      <text x="977" y="343.8" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#713f12" text-anchor="middle" font-weight="700">P</text>
+    </g>
+    <g id="ptm-socs3_prot-1" data-ptm="Ub" data-node="socs3_prot" data-evidence="S4 DATA">
+      <rect x="577.98" y="519.00" width="25.02" height="20.00" rx="10" fill="#fed7aa" stroke="#c2410c" stroke-width="1.4" />
+      <text x="590.49" y="532.8" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="10.5" fill="#7c2d12" text-anchor="middle" font-weight="700">Ub</text>
+    </g>
+  </g>
+  <g id="layer-labels" inkscape:groupmode="layer" inkscape:label="Labels and legend">
+    <text x="30" y="44" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="25" fill="#182b3a" text-anchor="start" font-weight="700" id="display-title">IL-6 / JAK-STAT3 Signaling &amp; SOCS3 Negative Feedback Circuit</text>
+    <text x="30" y="68" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" fill="#475569" text-anchor="start">Synthetic example for testing diagram layout and evidence mapping</text>
+    <g id="label-e_rec_jak" data-evidence="S2">
+      <title>activates</title>
+      <rect x="355.75" y="269.00" width="78.50" height="18" rx="4" fill="#ffffff" opacity="0.95" stroke="#e2e8f0" stroke-width="0.7" />
+      <text x="395" y="282" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#15694e" text-anchor="middle" font-weight="600">activates</text>
+    </g>
+    <g id="label-e_jak_stat3" data-evidence="S2">
+      <title>p-Tyr705</title>
+      <rect x="308.00" y="389.00" width="74.00" height="18" rx="4" fill="#ffffff" opacity="0.95" stroke="#e2e8f0" stroke-width="0.7" />
+      <text x="345" y="402" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#6f42c1" text-anchor="middle" font-weight="600">p-Tyr705</text>
+    </g>
+    <g id="label-e_stat3_import" data-evidence="S3">
+      <title>dimerization &amp; nuclear import</title>
+      <rect x="383.62" y="479.00" width="216.75" height="18" rx="4" fill="#ffffff" opacity="0.95" stroke="#e2e8f0" stroke-width="0.7" />
+      <text x="492" y="492" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#0e6b85" text-anchor="middle" font-weight="600">dimerization &amp; nuclear import</text>
+    </g>
+    <g id="label-e_dimer_socs3" data-evidence="S3">
+      <title>transcription</title>
+      <rect x="894.88" y="449.00" width="106.25" height="18" rx="4" fill="#ffffff" opacity="0.95" stroke="#e2e8f0" stroke-width="0.7" />
+      <text x="948" y="462" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#15694e" text-anchor="middle" font-weight="600">transcription</text>
+    </g>
+    <g id="label-e_socs3_export" data-evidence="S4">
+      <title>expression</title>
+      <rect x="663.88" y="488.00" width="86.25" height="18" rx="4" fill="#ffffff" opacity="0.95" stroke="#e2e8f0" stroke-width="0.7" />
+      <text x="707" y="501" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#475f78" text-anchor="middle" font-weight="600">expression</text>
+    </g>
+    <g id="label-e_socs3_inhib_jak" data-evidence="S4">
+      <title>negative feedback</title>
+      <rect x="119.38" y="383.00" width="137.25" height="18" rx="4" fill="#ffffff" opacity="0.95" stroke="#e2e8f0" stroke-width="0.7" />
+      <text x="188" y="396" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#b02a37" text-anchor="middle" font-weight="600">negative feedback</text>
+    </g>
+    <g id="label-e_putative_mapk" data-evidence="S5 LINK" data-source-from="LINK:2:from" data-source-to="LINK:2:to" data-source-relation="LINK:2:relation">
+      <title>crosstalk</title>
+      <desc>Hypothesized branch; direct phosphorylation not verified in Item 5</desc>
+      <rect x="589.62" y="269.00" width="90.75" height="18" rx="4" fill="#ffffff" opacity="0.95" stroke="#e2e8f0" stroke-width="0.7" />
+      <text x="635" y="282" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#5b6778" text-anchor="middle" font-weight="600">crosstalk ?</text>
+    </g>
+    <g id="diagram-legend">
+      <text x="28" y="662" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" fill="#1e293b" text-anchor="start" font-weight="700">Key &amp; Encodings</text>
+      <polyline points="28.00,680.00 52.20,680.00" fill="none" stroke="#15694e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      <polygon points="60.00,680.00 48.00,685.40 48.00,674.60" fill="#15694e" />
+      <text x="68" y="684" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#1e293b" text-anchor="start">Activation</text>
+      <polyline points="161.00,680.00 187.50,680.00" fill="none" stroke="#b02a37" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      <polyline points="187.50,688.00 187.50,672.00" fill="none" stroke="#b02a37" stroke-width="3" stroke-linecap="round" />
+      <text x="201" y="684" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#1e293b" text-anchor="start">Inhibition</text>
+      <path d="M287.50,680.00 L291.50,680.00 M295.50,680.00 L299.50,680.00 M303.50,680.00 L307.50,680.00 M311.50,680.00 L315.50,680.00" data-dash-pattern="4 4" fill="none" stroke="#5b6778" stroke-width="2.3" stroke-linejoin="round" />
+      <text x="327.5" y="684" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#1e293b" text-anchor="start">Association</text>
+      <polyline points="428.25,680.00 442.75,680.00" fill="none" stroke="#6f42c1" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M454.75,680.00 L448.75,685.40 L442.75,680.00 L448.75,674.60 Z" stroke="#6f42c1" stroke-width="1.8" stroke-linejoin="round" fill="#ffffff" />
+      <text x="468.25" y="684" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#1e293b" text-anchor="start">Phosphorylation</text>
+      <path d="M600.00,680.00 L608.00,680.00 M612.00,680.00 L620.00,680.00 M624.00,680.00 L632.00,680.00" data-dash-pattern="8 4" fill="none" stroke="#0e6b85" stroke-width="2.3" stroke-linejoin="round" />
+      <polyline points="620.00,685.40 632.00,680.00 620.00,674.60" fill="none" stroke="#0e6b85" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" />
+      <text x="640" y="684" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#1e293b" text-anchor="start">Transport / Translocation</text>
+      <path d="M842.75,680.00 L852.75,680.00 M855.75,680.00 L857.75,680.00 M860.75,680.00 L866.95,680.00" data-dash-pattern="10 3 2 3" fill="none" stroke="#475f78" stroke-width="2.3" stroke-linejoin="round" />
+      <polygon points="874.75,680.00 862.75,685.40 862.75,674.60" fill="#475f78" />
+      <text x="882.75" y="684" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#1e293b" text-anchor="start">Conversion</text>
+      <text x="44" y="708" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="14" fill="#5b6778" text-anchor="middle" font-weight="700">?</text>
+      <text x="68" y="708" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12.5" fill="#1e293b" text-anchor="start">Uncertain / putative</text>
+      <rect x="28.00" y="720.00" width="22.00" height="18" rx="9" fill="#fef08a" stroke="#a16207" stroke-width="1.3" />
+      <text x="39" y="732.5" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#713f12" text-anchor="middle" font-weight="700">P</text>
+      <text x="56" y="733" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#1e293b" text-anchor="start">Phosphorylation</text>
+      <rect x="179.36" y="720.00" width="22.40" height="18" rx="9" fill="#fed7aa" stroke="#c2410c" stroke-width="1.3" />
+      <text x="190.56" y="732.5" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="10" fill="#7c2d12" text-anchor="middle" font-weight="700">Ub</text>
+      <text x="207.76" y="733" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#1e293b" text-anchor="start">Ubiquitination</text>
+      <rect x="317.43999999999994" y="721.0" width="18" height="13" fill="#ffffff" stroke="#475569" />
+      <text x="341.44" y="733" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#182b3a" text-anchor="start">No value</text>
+      <text x="418.72" y="733" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="12" fill="#1e293b" text-anchor="start" font-weight="700">Expression log2FC:</text>
+      <text x="550.16" y="733" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#334155" text-anchor="start">-2</text>
+      <rect x="570.42" y="722.00" width="10.40" height="12" fill="#2166ac" stroke="none" />
+      <rect x="580.42" y="722.00" width="10.40" height="12" fill="#4d84bb" stroke="none" />
+      <rect x="590.42" y="722.00" width="10.40" height="12" fill="#79a1cb" stroke="none" />
+      <rect x="600.42" y="722.00" width="10.40" height="12" fill="#a4bfda" stroke="none" />
+      <rect x="610.42" y="722.00" width="10.40" height="12" fill="#d0dde9" stroke="none" />
+      <rect x="620.42" y="722.00" width="10.40" height="12" fill="#f6f3f3" stroke="none" />
+      <rect x="630.42" y="722.00" width="10.40" height="12" fill="#eaced2" stroke="none" />
+      <rect x="640.42" y="722.00" width="10.40" height="12" fill="#dfaab1" stroke="none" />
+      <rect x="650.42" y="722.00" width="10.40" height="12" fill="#d4858f" stroke="none" />
+      <rect x="660.42" y="722.00" width="10.40" height="12" fill="#c9616e" stroke="none" />
+      <rect x="670.42" y="722.00" width="10.40" height="12" fill="#bd3c4c" stroke="none" />
+      <rect x="680.42" y="722.00" width="10.40" height="12" fill="#b2182b" stroke="none" />
+      <rect x="570.42" y="722.00" width="120.00" height="12" fill="none" stroke="#64748b" stroke-width="0.8" />
+      <text x="696.42" y="733" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.5" fill="#334155" text-anchor="start">2.5</text>
+      <line x1="623.7533333333332" x2="623.7533333333332" y1="720.0" y2="737.0" stroke="#334155" />
+      <text x="623.753" y="748" font-family="DejaVu Sans, Liberation Sans, Arial, Helvetica, sans-serif" font-size="11" fill="#182b3a" text-anchor="middle">0</text>
+    </g>
+  </g>
+</svg>

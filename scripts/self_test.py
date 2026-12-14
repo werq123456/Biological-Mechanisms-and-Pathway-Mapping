@@ -240,6 +240,10 @@ def main() -> int:
              "--out", str(res_json)])
         res_data = json.loads(res_json.read_text(encoding="utf-8"))
         assert res_data["contract_check"]["all_verified"] is True
+        src = json.loads(ledger_json.read_text(encoding="utf-8"))
+        assert len(src["source_checks"]["cells"]) == 8
+        assert res_data["mechanism_summary"]["entities_total"] == len(src["elements"]["nodes"]) > 0
+        assert res_data["mechanism_summary"]["interactions_total"] == len(src["elements"]["interactions"]) > 0
         summary["5_contract_and_packaging"] = {
             "status": "PASS",
             "case_id": res_data["case_id"],

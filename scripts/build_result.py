@@ -106,7 +106,24 @@ def main() -> int:
     svgs = list(args.svg)
     pdfs = list(args.pdf)
     pngs = list(args.png)
+    for d in diag_reports:
+        if d.get("export") and d["export"] not in render_reports:
+            render_reports.append(d["export"])
+    invalid = []
+    for name in ("diagram_report", "render_report", "chart_report", "edit_report"):
+        for path in getattr(args, name):
+            if not load_json(path):
+                invalid.append(f"Missing or empty report: {path}")
+    if args.strict_contract and not case_data and not args.case_id:
+        invalid.append("Supply an actual case file or case ID")
     for r in render_reports:
+        if r.get("verdict") == "FAIL":
+            invalid.append("Renderer reported failure")
+        for name, digest in (("source_svg","source_sha256"), ("pdf","pdf_sha256"), ("png","png_sha256")):
+            if r.get(name) and r.get(digest):
+                p = Path(r[name])
+                if p.is_file() and sha256_file(p) != r[digest]:
+                    invalid.append(f"File changed since rendering: {p}")
         if r.get("source_svg") and r["source_svg"] not in svgs:
             svgs.append(r["source_svg"])
         if r.get("pdf") and r["pdf"] not in pdfs:
@@ -117,12 +134,16 @@ def main() -> int:
     editable_ok, editable_missing = verify_files(svgs)
     exports_ok, exports_missing = verify_files(pdfs + pngs)
 
+    if not editable_ok:
+        invalid.append("No editable SVG supplied")
     sources = []
     seen_src = set()
     uncertainties: list[Any] = list(args.uncertainty)
     entities_count = 0
     interactions_count = 0
     for dr in diag_reports:
+        for w in dr.get("source_checks", {}).get("warnings", []):
+            uncertainties.append({"source": "input", "note": w})
         for s in dr.get("sources", []):
             key = (s.get("id"), s.get("file"), s.get("locator"))
             if key not in seen_src:
@@ -228,11 +249,19 @@ def main() -> int:
             else:
                 missing_keys.append(ck)
 
+    for key in contract_keys:
+        if key in result and (result[key] is None or result[key] == "" or
+                             (key in alias_map and key not in extra_data and result[key] == []
+                              and key not in {"uncertainty", "limitations"})):
+            missing_keys.append(key)
+    if (invalid or missing_keys) and eff_status == "completed":
+        result["status"] = eff_status = "partial"
     result["contract_check"] = {
+        "verification_errors": invalid,
         "declared_contract_keys": contract_keys,
         "missing_contract_keys": missing_keys,
         "missing_artifacts": editable_missing + exports_missing,
-        "all_verified": (not missing_keys) and (not editable_missing) and (not exports_missing),
+        "all_verified": (not invalid) and (not missing_keys) and (not editable_missing) and (not exports_missing),
     }
 
     out_path = Path(args.out)
@@ -246,7 +275,7 @@ def main() -> int:
     }, ensure_ascii=False, indent=2))
     if editable_missing:
         return 1
-    if args.strict_contract and (missing_keys or exports_missing):
+    if args.strict_contract and (invalid or missing_keys or exports_missing):
         return 1
     return 0
 

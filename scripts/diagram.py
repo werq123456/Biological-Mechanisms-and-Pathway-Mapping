@@ -32,6 +32,7 @@ import re
 import sys
 import unicodedata
 import xml.etree.ElementTree as ET
+from source_map import resolve, digest
 
 SVG = "http://www.w3.org/2000/svg"
 INK = "http://www.inkscape.org/namespaces/inkscape"
@@ -138,8 +139,10 @@ def lerp_color(stops: tuple[str, ...], t: float) -> str:
 
 def contrast_text(bg_hex: str) -> str:
     r, g, b = hex_to_rgb(bg_hex)
-    lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
-    return "#ffffff" if lum < 0.50 else "#182b3a"
+    channels = [v/255 for v in (r,g,b)]
+    linear = [v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4 for v in channels]
+    lum = sum(a*b for a,b in zip(linear, (.2126,.7152,.0722)))
+    return "#ffffff" if lum < .179 else "#000000"
 
 
 def xy_text_width(value: str, size: float) -> float:
@@ -223,6 +226,19 @@ def parse_color_stops(scale: dict) -> tuple[str, ...]:
         return tuple(pal)
     need(pal in COLOR_PALETTES, f"node_color palette must be one of {sorted(COLOR_PALETTES)} or 2-3 #rrggbb hex list")
     return COLOR_PALETTES[pal]
+
+
+def color_at(scale, stops, value):
+    lo, hi = scale["domain"]
+    center = scale.get("center")
+    if center is None and scale.get("palette", "diverging") == "diverging" and lo < 0 < hi:
+        center = 0
+    if center is None:
+        t = (value-lo)/(hi-lo)
+    else:
+        need(number(center) and lo < center < hi and len(stops)==3, "Use an internal center with a three-stop palette")
+        t = 0.5*(value-lo)/(center-lo) if value <= center else 0.5+0.5*(value-center)/(hi-center)
+    return lerp_color(stops, t)
 
 
 def validate(spec: dict):
@@ -313,6 +329,10 @@ def validate(spec: dict):
             lo, hi = edge_scale["domain"]
             need(number(edge["value"]) and lo <= edge["value"] <= hi,
                  f"{key}: edge value {edge['value']} outside edge_width domain [{lo}, {hi}]")
+        if "directed" in edge:
+            need(type(edge["directed"]) is bool, f"{key}: directed must be a boolean")
+            if edge["relation"] not in {"binding", "unknown", "association"}:
+                need(edge["directed"], f"{key}: relation requires direction. Check the original source.")
         if edge["relation"] in {"unknown", "association"}:
             need(not edge.get("directed"), f"{key}: {edge['relation']} cannot set directed=true")
         for pt in edge.get("via", []):
@@ -345,6 +365,8 @@ def layer(root, label: str, key: str):
 
 def evidence_layer(parent, prefix: str, obj: dict):
     grp = svg(parent, "g", id=f"{prefix}-{obj['id']}", data_evidence=" ".join(obj.get("evidence", [])))
+    for field, locator in obj.get("_cell", {}).items():
+        grp.set("data-source-"+field.replace("_", "-"), locator)
     svg(grp, "title", obj.get("label") or obj["id"])
     if obj.get("uncertainty"):
         svg(grp, "desc", obj["uncertainty"])
@@ -738,6 +760,9 @@ def render(spec: dict, output: Path) -> dict:
 
         grp = evidence_layer(interactions, "edge", edge)
         grp.set("data-relation", edge["relation"])
+        grp.set("data-end-mark", marker)
+        if "value" in edge:
+            grp.set("data-width-value", str(edge["value"]))
         grp.set("data-from", edge["from"])
         grp.set("data-to", edge["to"])
         draw_edge_line(grp, route, color, stroke_w, marker, dash)
@@ -771,12 +796,17 @@ def render(spec: dict, output: Path) -> dict:
         text_color = "#182b3a"
         if color_scale and "color_value" in node and color_stops:
             lo, hi = color_scale["domain"]
-            t = (node["color_value"] - lo) / (hi - lo)
-            fill = lerp_color(color_stops, t)
+            fill = color_at(color_scale, color_stops, node["color_value"])
             text_color = contrast_text(fill)
+        elif color_scale:
+            fill = "#ffffff"
 
         grp = evidence_layer(entities, "node", node)
         grp.set("data-kind", node["kind"])
+        if node.get("compartment"):
+            grp.set("data-compartment", node["compartment"])
+        if color_scale and "color_value" not in node:
+            grp.set("data-color-state", "unmeasured")
         if "color_value" in node:
             grp.set("data-color-value", str(node["color_value"]))
         if node.get("uncertainty"):
@@ -848,7 +878,7 @@ def render(spec: dict, output: Path) -> dict:
                 bh = 20.0
                 bx = bx_right - bw - p_idx * (bw + 4)
                 by = by_top - bh / 2
-                bgrp = svg(badges_layer, "g", id=f"ptm-{nid}-{p_idx + 1}", data_ptm=badge_txt)
+                bgrp = svg(badges_layer, "g", id=f"ptm-{nid}-{p_idx + 1}", data_ptm=badge_txt, data_node=nid, data_evidence=" ".join(node.get("evidence", [])))
                 svg(bgrp, "rect", x=f"{bx:.2f}", y=f"{by:.2f}", width=f"{bw:.2f}", height=f"{bh:.2f}", rx="10",
                     fill=bfill, stroke=bstroke, stroke_width="1.4")
                 add_text(bgrp, bx + bw / 2, by + 13.8, badge_txt, 10.5, color=btxt, anchor="middle", font_weight=700)
@@ -947,6 +977,13 @@ def render(spec: dict, output: Path) -> dict:
                 lx += bw + xy_text_width(desc, 12) + 24
 
             if color_scale and color_stops:
+                if any("color_value" not in n for n in nodes.values()):
+                    missing = color_scale.get("missing_label", "No value")
+                    if lx + 50 + xy_text_width(missing,12) > w-24:
+                        lx, ly = float(lx0), ly+26
+                    svg(leg_grp, "rect", x=lx, y=ly-13, width=18, height=13, fill="#ffffff", stroke="#475569")
+                    add_text(leg_grp, lx+24, ly-1, missing, 12)
+                    lx += 48+xy_text_width(missing,12)
                 clabel = color_scale.get("label", "Node value")
                 lo, hi = color_scale["domain"]
                 if lx + 260 + xy_text_width(clabel, 12) > w - 24 and lx > lx0:
@@ -961,10 +998,16 @@ def render(spec: dict, output: Path) -> dict:
                 for si in range(n_steps):
                     t = si / (n_steps - 1)
                     svg(leg_grp, "rect", x=f"{bx + si * seg_w:.2f}", y=f"{ly - 12:.2f}",
-                        width=f"{seg_w + 0.4:.2f}", height="12", fill=lerp_color(color_stops, t), stroke="none")
+                        width=f"{seg_w + 0.4:.2f}", height="12", fill=color_at(color_scale, color_stops, lo+(hi-lo)*t), stroke="none")
                 svg(leg_grp, "rect", x=f"{bx:.2f}", y=f"{ly - 12:.2f}",
                     width=f"{n_steps * seg_w:.2f}", height="12", fill="none", stroke="#64748b", stroke_width="0.8")
                 add_text(leg_grp, bx + n_steps * seg_w + 6, ly - 1, f"{hi:g}", 11.5, color="#334155")
+                center = color_scale.get("center", 0 if color_scale.get("palette","diverging")=="diverging" and lo<0<hi else None)
+                if center is not None:
+                    pivot = bx + n_steps*seg_w*(center-lo)/(hi-lo)
+                    svg(leg_grp,"line",x1=pivot,x2=pivot,y1=ly-14,y2=ly+3,stroke="#334155")
+                    add_text(leg_grp,pivot,ly+14,f"{center:g}",11,anchor="middle")
+                    ly += 14
 
         # Auto-expand canvas height cleanly if legend reaches bottom margin (prevents legend clipping!)
         if ly + 22 > h:
@@ -1004,12 +1047,30 @@ def main() -> int:
     parser.add_argument("spec", type=Path)
     parser.add_argument("svg", type=Path)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--export", action="store_true", help="Export PDF and PNG from the same SVG")
+    parser.add_argument("--dpi", type=int, default=300)
+    parser.add_argument("--width-px", type=int)
     args = parser.parse_args()
     if len({p.resolve() for p in (args.spec, args.svg, args.report)}) != 3:
         parser.error("spec, svg, and report must be distinct files")
     try:
         spec = json.loads(args.spec.read_text(encoding="utf-8-sig"))
+        outputs = [args.svg, args.report]
+        if args.export:
+            outputs.extend(args.svg.with_suffix(ext) for ext in (".png", ".pdf"))
+        reserved = {p.resolve() for p in outputs}
+        if len(reserved) != len(outputs) or args.spec.resolve() in reserved:
+            raise ValueError("Use distinct input and artifact paths")
+        origin = resolve(spec, args.spec, reserved)
         report = render(spec, args.svg)
+        report["source_checks"] = origin
+        report["svg_sha256"] = digest(args.svg)
+        report["layout_warnings"].extend(origin["warnings"])
+        if args.export:
+            from artifact import render_svg
+            export = render_svg(args.svg, args.svg, args.dpi, args.width_px, "auto", [])
+            report["export"] = export
+            report["layout_warnings"].extend(export.get("warnings", []))
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(json.dumps({

@@ -1,5 +1,14 @@
 # Biological Mechanism & Pathway Mapping (`biological-mechanism-pathway-mapping`)
 
+[View the synthetic SVG](examples/pathway.svg) · [Inspect its inputs](examples/pathway_spec.json) · [Source mapping](references/graph_schema.md#optional-table-binding-and-export)
+
+```bash
+python scripts/diagram.py examples/pathway_spec.json preview.svg --report preview.json --export --dpi 300
+```
+
+The example reads the adjacent synthetic source tables. Keep them together. Check source_checks.cells for row provenance and export for PDF/PNG verification. Re-run after changing an input. A conflicting link must be resolved against its source.
+
+
 A pure-vector, evidence-grounded biological mechanism and signaling pathway authoring, source-preserving SVG editing, source-table charting, and multi-panel composition Skill.
 
 ## Key Capabilities

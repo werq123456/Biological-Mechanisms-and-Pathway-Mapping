@@ -1,57 +1,126 @@
 {
   "input_id": "synthetic-il6-jak-stat3-v2",
   "title": "IL-6 / JAK-STAT3 Signaling & SOCS3 Negative Feedback Circuit",
-  "subtitle": "Synthetic offline pathway example • subcellular compartments, PTM badges, log2FC encoding & evidence provenance",
-  "canvas": [1160, 760],
+  "subtitle": "Synthetic example for testing diagram layout and evidence mapping",
+  "canvas": [
+    1160,
+    760
+  ],
   "auto_size": true,
   "sources": [
-    {"id": "S0", "file": "examples/input_brief.md", "locator": "Items 1-5 (compartment architecture)", "version": "synthetic-v2"},
-    {"id": "S1", "file": "examples/input_brief.md", "locator": "Item 1 (IL-6 receptor activation)", "version": "synthetic-v2"},
-    {"id": "S2", "file": "examples/input_brief.md", "locator": "Item 2 (JAK1/2 phosphorylates STAT3 Tyr705)", "version": "synthetic-v2"},
-    {"id": "S3", "file": "examples/input_brief.md", "locator": "Item 3 (STAT3 homodimer nuclear import & SOCS3 transcription)", "version": "synthetic-v2"},
-    {"id": "S4", "file": "examples/input_brief.md", "locator": "Item 4 (SOCS3 negative feedback inhibition of JAK1/2)", "version": "synthetic-v2"},
-    {"id": "S5", "file": "examples/input_brief.md", "locator": "Item 5 (putative STAT3-MAPK crosstalk)", "version": "synthetic-v2"}
+    {
+      "id": "S0",
+      "file": "input_brief.md",
+      "locator": "Items 1-5 (compartment architecture)",
+      "version": "synthetic-v2"
+    },
+    {
+      "id": "S1",
+      "file": "input_brief.md",
+      "locator": "Item 1 (IL-6 receptor activation)",
+      "version": "synthetic-v2"
+    },
+    {
+      "id": "S2",
+      "file": "input_brief.md",
+      "locator": "Item 2 (JAK1/2 phosphorylates STAT3 Tyr705)",
+      "version": "synthetic-v2"
+    },
+    {
+      "id": "S3",
+      "file": "input_brief.md",
+      "locator": "Item 3 (STAT3 homodimer nuclear import & SOCS3 transcription)",
+      "version": "synthetic-v2"
+    },
+    {
+      "id": "S4",
+      "file": "input_brief.md",
+      "locator": "Item 4 (SOCS3 negative feedback inhibition of JAK1/2)",
+      "version": "synthetic-v2"
+    },
+    {
+      "id": "S5",
+      "file": "input_brief.md",
+      "locator": "Item 5 (putative STAT3-MAPK crosstalk)",
+      "version": "synthetic-v2"
+    },
+    {
+      "id": "DATA",
+      "file": "example_values.csv",
+      "locator": "Synthetic display values by node ID, column log2FC"
+    },
+    {
+      "id": "LINK",
+      "file": "example_links.csv",
+      "locator": "Synthetic transcription of item 5, row 2"
+    }
   ],
   "node_color": {
     "label": "Expression log2FC",
-    "domain": [-2.0, 2.5],
+    "domain": [
+      -2.0,
+      2.5
+    ],
     "palette": "diverging"
-  },
-  "edge_width": {
-    "label": "Evidence confidence",
-    "domain": [0.4, 1.0],
-    "range": [1.8, 3.6]
   },
   "compartments": [
     {
       "id": "extracellular",
       "label": "Extracellular Space",
-      "box": [28, 92, 1104, 106],
+      "box": [
+        28,
+        92,
+        1104,
+        106
+      ],
       "fill": "#f4f8fc",
-      "evidence": ["S0"]
+      "evidence": [
+        "S0"
+      ]
     },
     {
       "id": "cytosol",
       "label": "Cytosol",
-      "box": [28, 240, 1104, 392],
+      "box": [
+        28,
+        240,
+        1104,
+        392
+      ],
       "fill": "#f8fafc",
-      "evidence": ["S0"]
+      "evidence": [
+        "S0"
+      ]
     },
     {
       "id": "membrane",
       "label": "Plasma Membrane",
       "style": "membrane",
-      "box": [28, 200, 1104, 38],
+      "box": [
+        28,
+        200,
+        1104,
+        38
+      ],
       "fill": "#dceaf0",
-      "evidence": ["S0"]
+      "evidence": [
+        "S0"
+      ]
     },
     {
       "id": "nucleus",
       "label": "Nucleus",
       "style": "nucleus",
-      "box": [660, 294, 444, 314],
+      "box": [
+        660,
+        294,
+        444,
+        314
+      ],
       "fill": "#f4f0fb",
-      "evidence": ["S0"]
+      "evidence": [
+        "S0"
+      ]
     }
   ],
   "nodes": [
@@ -60,54 +129,128 @@
       "label": "IL-6",
       "sublabel": "Cytokine ligand",
       "kind": "ligand",
-      "at": [285, 146],
-      "size": [146, 52],
+      "at": [
+        285,
+        146
+      ],
+      "size": [
+        146,
+        52
+      ],
       "compartment": "extracellular",
-      "evidence": ["S1"]
+      "evidence": [
+        "S1"
+      ]
     },
     {
       "id": "il6r_gp130",
       "label": "IL-6R / gp130",
       "kind": "receptor",
-      "at": [285, 219],
-      "size": [174, 48],
+      "at": [
+        285,
+        219
+      ],
+      "size": [
+        174,
+        48
+      ],
       "compartment": "membrane",
-      "evidence": ["S1", "S2"]
+      "evidence": [
+        "S1",
+        "S2"
+      ]
     },
     {
       "id": "jak12",
       "label": "JAK1 / JAK2",
       "sublabel": "Tyrosine kinase",
       "kind": "protein",
-      "at": [285, 336],
-      "size": [168, 54],
+      "at": [
+        285,
+        336
+      ],
+      "size": [
+        168,
+        54
+      ],
       "compartment": "cytosol",
-      "color_value": 0.4,
-      "evidence": ["S2", "S4"]
+      "evidence": [
+        "S2",
+        "S4"
+      ],
+      "bind": {
+        "color_value": {
+          "source": "DATA",
+          "key": "id",
+          "match": "jak12",
+          "column": "log2FC"
+        }
+      }
     },
     {
       "id": "stat3_cyto",
       "label": "STAT3",
       "sublabel": "Cytosolic monomer",
       "kind": "protein",
-      "at": [285, 466],
-      "size": [168, 54],
+      "at": [
+        285,
+        466
+      ],
+      "size": [
+        168,
+        54
+      ],
       "compartment": "cytosol",
-      "color_value": 1.2,
-      "ptms": [{"label": "P", "site": "Tyr705"}],
-      "evidence": ["S2", "S3"]
+      "ptms": [
+        {
+          "label": "P",
+          "site": "Tyr705"
+        }
+      ],
+      "evidence": [
+        "S2",
+        "S3"
+      ],
+      "bind": {
+        "color_value": {
+          "source": "DATA",
+          "key": "id",
+          "match": "stat3_cyto",
+          "column": "log2FC"
+        }
+      }
     },
     {
       "id": "stat3_dimer",
       "label": "STAT3 Homodimer",
       "kind": "complex",
-      "members": ["p-STAT3", "p-STAT3"],
-      "at": [882, 378],
-      "size": [204, 72],
+      "members": [
+        "p-STAT3",
+        "p-STAT3"
+      ],
+      "at": [
+        882,
+        378
+      ],
+      "size": [
+        204,
+        72
+      ],
       "compartment": "nucleus",
-      "color_value": 1.8,
-      "ptms": ["P"],
-      "evidence": ["S3"]
+      "ptms": [
+        "P"
+      ],
+      "evidence": [
+        "S3"
+      ],
+      "bind": {
+        "color_value": {
+          "source": "DATA",
+          "key": "id",
+          "match": "stat3_dimer",
+          "column": "log2FC"
+        }
+      }
     },
     {
       "id": "socs3_gene",
@@ -115,33 +258,74 @@
       "sublabel": "Human target gene",
       "kind": "gene",
       "italic": true,
-      "at": [882, 534],
-      "size": [168, 54],
+      "at": [
+        882,
+        534
+      ],
+      "size": [
+        168,
+        54
+      ],
       "compartment": "nucleus",
-      "color_value": 2.3,
-      "evidence": ["S3", "S4"]
+      "evidence": [
+        "S3",
+        "S4"
+      ],
+      "bind": {
+        "color_value": {
+          "source": "DATA",
+          "key": "id",
+          "match": "socs3_gene",
+          "column": "log2FC"
+        }
+      }
     },
     {
       "id": "socs3_prot",
       "label": "SOCS3 Protein",
       "sublabel": "Feedback inhibitor",
       "kind": "protein",
-      "at": [512, 558],
-      "size": [174, 54],
+      "at": [
+        512,
+        558
+      ],
+      "size": [
+        174,
+        54
+      ],
       "compartment": "cytosol",
-      "color_value": 2.1,
-      "ptms": ["Ub"],
-      "evidence": ["S4"]
+      "ptms": [
+        "Ub"
+      ],
+      "evidence": [
+        "S4"
+      ],
+      "bind": {
+        "color_value": {
+          "source": "DATA",
+          "key": "id",
+          "match": "socs3_prot",
+          "column": "log2FC"
+        }
+      }
     },
     {
       "id": "mapk_branch",
       "label": "MAPK / ERK Branch",
       "kind": "process",
-      "at": [512, 336],
-      "size": [172, 48],
+      "at": [
+        512,
+        336
+      ],
+      "size": [
+        172,
+        48
+      ],
       "compartment": "cytosol",
       "uncertainty": "Putative crosstalk not directly measured in this assay (Item 5)",
-      "evidence": ["S5"]
+      "evidence": [
+        "S5"
+      ]
     }
   ],
   "edges": [
@@ -150,18 +334,23 @@
       "from": "il6",
       "to": "il6r_gp130",
       "relation": "activation",
-      "value": 0.95,
-      "evidence": ["S1"]
+      "evidence": [
+        "S1"
+      ]
     },
     {
       "id": "e_rec_jak",
       "from": "il6r_gp130",
       "to": "jak12",
-      "relation": "recruitment",
-      "label": "recruits & activates",
-      "label_at": [395, 282],
-      "value": 0.90,
-      "evidence": ["S2"]
+      "relation": "activation",
+      "label": "activates",
+      "label_at": [
+        395,
+        282
+      ],
+      "evidence": [
+        "S2"
+      ]
     },
     {
       "id": "e_jak_stat3",
@@ -169,9 +358,13 @@
       "to": "stat3_cyto",
       "relation": "phosphorylation",
       "label": "p-Tyr705",
-      "label_at": [345, 402],
-      "value": 0.95,
-      "evidence": ["S2"]
+      "label_at": [
+        345,
+        402
+      ],
+      "evidence": [
+        "S2"
+      ]
     },
     {
       "id": "e_stat3_import",
@@ -179,10 +372,23 @@
       "to": "stat3_dimer",
       "relation": "transport",
       "label": "dimerization & nuclear import",
-      "via": [[560, 466], [560, 378]],
-      "label_at": [492, 492],
-      "value": 0.90,
-      "evidence": ["S3"]
+      "via": [
+        [
+          560,
+          466
+        ],
+        [
+          560,
+          378
+        ]
+      ],
+      "label_at": [
+        492,
+        492
+      ],
+      "evidence": [
+        "S3"
+      ]
     },
     {
       "id": "e_dimer_socs3",
@@ -190,20 +396,37 @@
       "to": "socs3_gene",
       "relation": "activation",
       "label": "transcription",
-      "label_at": [948, 462],
-      "value": 0.92,
-      "evidence": ["S3"]
+      "label_at": [
+        948,
+        462
+      ],
+      "evidence": [
+        "S3"
+      ]
     },
     {
       "id": "e_socs3_export",
       "from": "socs3_gene",
       "to": "socs3_prot",
       "relation": "conversion",
-      "label": "mRNA -> protein",
-      "via": [[645, 534], [645, 558]],
-      "label_at": [708, 566],
-      "value": 0.85,
-      "evidence": ["S4"]
+      "label": "expression",
+      "via": [
+        [
+          645,
+          534
+        ],
+        [
+          645,
+          558
+        ]
+      ],
+      "label_at": [
+        707,
+        501
+      ],
+      "evidence": [
+        "S4"
+      ]
     },
     {
       "id": "e_socs3_inhib_jak",
@@ -212,21 +435,68 @@
       "relation": "inhibition",
       "label": "negative feedback",
       "feedback": true,
-      "via": [[112, 558], [112, 336]],
-      "label_at": [188, 396],
-      "value": 0.90,
-      "evidence": ["S4"]
+      "via": [
+        [
+          112,
+          558
+        ],
+        [
+          112,
+          336
+        ]
+      ],
+      "label_at": [
+        188,
+        396
+      ],
+      "evidence": [
+        "S4"
+      ]
     },
     {
       "id": "e_putative_mapk",
-      "from": "jak12",
+      "from": "stat3_dimer",
       "to": "mapk_branch",
       "relation": "association",
       "label": "crosstalk",
-      "value": 0.45,
       "uncertainty": "Hypothesized branch; direct phosphorylation not verified in Item 5",
-      "evidence": ["S5"]
+      "evidence": [
+        "S5"
+      ],
+      "bind": {
+        "from": {
+          "source": "LINK",
+          "key": "id",
+          "match": "e_putative_mapk",
+          "column": "from"
+        },
+        "to": {
+          "source": "LINK",
+          "key": "id",
+          "match": "e_putative_mapk",
+          "column": "to"
+        },
+        "relation": {
+          "source": "LINK",
+          "key": "id",
+          "match": "e_putative_mapk",
+          "column": "relation"
+        }
+      },
+      "label_at": [
+        635,
+        282
+      ],
+      "via": [
+        [
+          698,
+          336
+        ]
+      ]
     }
   ],
-  "legend_at": [28, 662]
+  "legend_at": [
+    28,
+    662
+  ]
 }

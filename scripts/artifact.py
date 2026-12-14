@@ -558,6 +558,9 @@ def render_svg(source: Path, output_stem: Path, dpi: int, width_px: float | None
         raise ValueError("Rendering requires PyMuPDF for PDF inspection and PNG rasterization")
     _, tree = read_svg(source)
     inv = svg_inventory(source, tree)
+    for key in ("unresolved_fragment_ids", "duplicate_ids"):
+        if inv[key]:
+            raise ValueError(f"{key}: {inv[key]}")
     if any(inv[f] for f in ("active_content", "external_assets", "unresolved_assets")):
         raise ValueError("Resolve linked/external assets and remove active content before export")
     output_stem.parent.mkdir(parents=True, exist_ok=True)
@@ -592,6 +595,9 @@ def render_svg(source: Path, output_stem: Path, dpi: int, width_px: float | None
             embedded_fonts = sorted({f[3] for f in fonts if f[0] and doc.extract_font(f[0])[-1]})
             raster_images = len(page.get_images(full=True))
             vector_paths = len(page.get_drawings())
+        reopened = fitz.Pixmap(str(temp_png))
+        if (reopened.width, reopened.height) != (pix.width, pix.height) or reopened.samples_mv != pix.samples_mv:
+            raise ValueError("PNG differs from the rendered PDF")
         temp_pdf.replace(pdf_path)
         temp_png.replace(png_path)
     with fitz.open(str(png_path)) as chk:
@@ -613,6 +619,8 @@ def render_svg(source: Path, output_stem: Path, dpi: int, width_px: float | None
         "renderer_fallbacks": skipped,
         "renderer_notes": notes,
         "pdf_points": pdf_size,
+        "pdf_mm": [round(n*25.4/72, 3) for n in pdf_size],
+        "png_matches_rendered_pdf": True,
         "pixel_size": [pix.width, pix.height],
         "effective_dpi": eff_dpi,
         "color_mode": "RGB",
@@ -622,7 +630,7 @@ def render_svg(source: Path, output_stem: Path, dpi: int, width_px: float | None
         "embedded_raster_images": raster_images,
         "text_checks": phrase_checks,
         "warnings": warnings,
-        "verdict": "PASS" if not missing_phrases else "WARN",
+        "verdict": "WARN" if warnings else "PASS",
     }
 
 

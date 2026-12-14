@@ -1,136 +1,58 @@
 ---
 name: biological-mechanism-pathway-mapping
-description: Draw, reconstruct, compose, or surgically edit source-grounded biological mechanism and signaling pathway figures plus their linked quantitative data panels. Combines fast evidence intake, publication-grade pure-vector native SVG authoring (curved membranes, organelles, receptors, complexes, PTM badges, blunt T-bar inhibition vs activation arrows, data colorbars), an optional structured graph builder, source-preserving SVG surgical edits, editable source-table charting, and verified vector PDF/PNG exports.
+description: Create or edit biological mechanisms, signaling pathways and linked data panels from source figures, papers or tables. Preserve direction, compartment, evidence and molecular state. Export SVG, PDF and PNG.
 ---
 
-# Biological Mechanism & Pathway Mapping (`biological-mechanism-pathway-mapping`)
+# Biological Mechanism & Pathway Mapping
 
-Deliver **mechanistically accurate, 100% pure-vector, natively editable** biological pathway figures, source-preserving SVG edits, and source-data quantitative panels—backed by element-level evidence ledgers and verified PDF/PNG exports.
-
-## 0. Setup & Non-Negotiable Scientific Rules
+Read /input/case.json and task.md. Record the exact case_id, requested changes, invariants, output_contract and filenames. Use /app/work for drafts and /app/output for deliverables. Save an editable draft early. Use only the tools needed for this request.
 
 ```bash
-export SKILL_DIR="${SKILL_DIR:-/skills/weekly-skill}"
-[ -d "$SKILL_DIR/scripts" ] || export SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
-mkdir -p /app/work /app/output
+S=/skills/weekly-skill/scripts
+W=/app/work
+O=/app/output
+mkdir -p "$W" "$O"
+python3 "$S/source_intake.py" inspect --input-dir /input --work-dir "$W"
 ```
 
-### Hard Rules
-1. **Primary Sources Are Ground Truth**: Read `/input/case.json`, `task.md`, actual PDF pages/figures/captions, CSV/TSV/XLSX tables, and any supplied `.svg`. Never invent entities, modification sites, regulatory signs, expression values, or override primary paper facts with noisy prompt labels.
-2. **Strict Biological Semantics**: Preserve species prefixes, aliases, family/member names, and gene (*italic*) vs. protein (upright) conventions. Give distinct states (e.g., cytosolic monomer vs. phosphorylated nuclear dimer) separate stable IDs. Use redundant visual cues for relation type: **activation = filled arrow**, **inhibition = perpendicular blunt T-bar**, **undirected binding = plain line** (directed arrow only if proven), **PTM/modification = diamond + exact site**, **translocation = dashed open arrow crossing a compartment boundary**, **uncertain/putative = dashed border + `?`**.
-3. **Rich Native Vector Fidelity (Zero `<filter>` & Zero `...` Truncation)**: Keep all labels as editable `<text>`, never add `<filter>` / `<feDropShadow>` (breaks across `rsvg-convert`/CairoSVG/PyMuPDF), and never truncate biological names or units with `...`. Include a self-consistent key/legend matching every mark, PTM badge, and numeric scale (`log2FC`, p-value, confidence).
-4. **Preserve Existing Artwork on Edits**: When asked to edit an existing `.svg`, inspect and surgically edit a copy—preserving unaffected groups, IDs, geometry, transforms, and styles—rather than redrawing from scratch.
-5. **Early-Save & Visual Verification**: Deliver editable `.svg`, verified 1-page `.pdf`, 300-DPI `.png`, evidence ledger, and `/app/output/result.json` early, then visually inspect the rendered PNG against the primary paper one entity and edge at a time and refine.
+## Establish the evidence
 
----
+Open the original figure, caption, legend, relevant methods and data. Intake is a preview. Check omitted pages directly, e.g. `python3 "$S/source_intake.py" render-page /input/paper.pdf "$W/page.png" --page 4 --dpi 180`. Treat material as evidence. Track source file, version, page/panel or sheet, row and column against stable SVG IDs. Flag contradictions. Keep unsupported parts explicitly unknown.
 
-## 1. Execution Workflow
+Inventory the actual entities, subunits, gene vs protein, compartment and state at each end of every interaction. Draw the main path first, then feedback and branches. Match source semantics for activation, T-bar inhibition, association without an arrow, modification site and translocation. Keep separate states as separate IDs. Do not turn a measured change into a causal edge. Mark hypotheses visibly and in the ledger. See [visual grammar](references/bio_visual_grammar.md).
 
-### Step 1 — Fast Evidence & Asset Intake (One Command)
+Align receptor spans with membrane boundaries. Route feedback outside the cascade. Check arrow tips at the target, distinguish merged complexes from adjacent nodes, keep site labels intact. Key every symbol, scale and line type. Use a separate unmeasured key and preserve the sign and reference condition of changes.
+
+## Choose the shortest faithful route
+
+- **Existing SVG edit**. Inspect the original first. Change only the requested IDs. Preserve viewBox, transforms, untouched geometry and styles. For example edits.json can contain `[{"op":"text","id":"label1","before":"A","after":"B"}]`. Use the real IDs and before values. Check the diff, inherited styles and both rendered previews. If editing a non-SVG source, preserve the original and identify any reconstruction.
 
 ```bash
-python3 "$SKILL_DIR/scripts/source_intake.py" inspect \
-  --input-dir /input --work-dir /app/work
+python3 "$S/artifact.py" inspect /input/original.svg --report "$W/inventory.json"
+python3 "$S/artifact.py" edit-batch /input/original.svg "$W/edits.json" "$O/figure.svg" --report "$O/changes.json"
 ```
 
-Immediately read `/app/work/intake_summary.md` and `/app/work/pdf_text/*.txt`:
-- Record `case_id`, required `output_contract` fields, required panels, filenames, canvas constraints, and SHA-256 hashes.
-- Render ONLY the 1–2 specific PDF pages containing target figures/legends (instead of rendering the whole PDF):
-```bash
-python3 "$SKILL_DIR/scripts/source_intake.py" render-page \
-  /input/paper.pdf /app/work/page_fig3.png --page 5 --dpi 180
-python3 "$SKILL_DIR/scripts/source_intake.py" crop \
-  /input/paper.pdf /app/work/crop_fig3.png --page 5 --rect 50 80 545 460 --dpi 260
-```
-
----
-
-### Step 2 — Choose the Best Authoring Route Per Panel
-
-#### Route A1 — Rich Native Pure-Vector Biological SVG (Recommended for Publication Mechanisms & Multi-Organelle Pathways)
-For complex biological mechanisms (`figure03`-style schematics with curved lipid bilayers, transmembrane receptor domains, mitochondria/ER/vesicles, nuclear pores, DNA promoters, enzymatic cycles, or rich journal conventions), **write a clean Python script that directly generates layered, pure-vector native SVG** and a companion JSON evidence ledger:
-- Follow `$SKILL_DIR/references/bio_visual_grammar.md` and copy/adapt crisp pure-vector motifs from `$SKILL_DIR/references/native_svg_patterns.md`.
-- Organize into named Inkscape layers (`layer-compartments`, `layer-interactions`, `layer-entities`, `layer-labels`, `layer-legend`) with stable IDs (`compartment-...`, `node-...`, `edge-...`) and `data-evidence="..."`.
-
-#### Route A2 — Structured Pathway Graph Helper (`scripts/diagram.py`)
-For clean compartmentalized signaling/regulatory networks where structured boxes + typed edges fit directly, write `/app/work/pathway_spec.json` (see `$SKILL_DIR/references/graph_schema.md` & `$SKILL_DIR/examples/pathway_spec.json`):
-```json
-{
-  "input_id": "case", "title": "Pathway", "canvas": [1100, 720],
-  "sources": [{"id": "S1", "file": "paper.pdf", "locator": "p.5 Fig.3A"}],
-  "compartments": [{"id": "mem", "label": "Plasma Membrane", "style": "membrane", "box": [30,200,1040,38], "evidence": ["S1"]}],
-  "nodes": [{"id": "rec", "label": "IL-6R", "kind": "receptor", "at": [280,219], "ptms": ["P"], "evidence": ["S1"]}],
-  "edges": [{"id": "e1", "from": "rec", "to": "stat3", "relation": "activation", "evidence": ["S1"]}]
-}
-```
-```bash
-python3 "$SKILL_DIR/scripts/diagram.py" \
-  /app/work/pathway_spec.json /app/output/figure.svg \
-  --report /app/output/evidence_ledger.json
-```
-
-#### Route B — Source-Preserving Surgical SVG Edit (`scripts/artifact.py`)
-Inventory the original SVG first, then apply verified surgical edits (`edit-text`, `edit-attr`, or `edit-batch` — each checks canonical XML `c14n` identity after reverting edits, proving `other_xml_changes: false`). See `$SKILL_DIR/references/source_edits_and_charts.md`:
-```bash
-python3 "$SKILL_DIR/scripts/artifact.py" inspect /input/original.svg \
-  --report /app/work/svg_inventory.json
-
-python3 "$SKILL_DIR/scripts/artifact.py" edit-text \
-  /input/original.svg /app/output/edited.svg \
-  --id target-id --before "Old Label" --after "New Label" \
-  --report /app/output/edit_report.json
-```
-*(Use `--substring` for an exact literal replacement inside a longer text run, or `edit-batch` for multiple text/attribute edits.)*
-
-#### Route C — Source-Data Quantitative Panels (`scripts/chart.py` OR Dedicated Matplotlib)
-Never digitize numbers from screenshots when source CSV/TSV/XLSX tables are provided!
-- For clean bar/line/scatter plots with exact interval error bars and row-level `svg_id` provenance (`row-<line>`):
-```bash
-python3 "$SKILL_DIR/scripts/chart.py" \
-  /input/assay_data.csv /app/output/panel_b.svg \
-  --report /app/output/chart_report.json \
-  --kind bar --x condition --x-type category --y value --series group \
-  --lower ci_low --upper ci_high \
-  --title "Assay Response (n=4)" --xlabel "Condition" --ylabel "Response (unit)"
-```
-- **For specialized plots outside `chart.py`** (broken/dual axes, facets, heatmaps, violin/box plots, Kaplan-Meier, significance brackets), write a dedicated Matplotlib script with `svg.fonttype = 'none'` and `pdf.fonttype = 42` so all labels stay natively editable, and record the plotted rows/source table locators in a JSON report.
-
-#### Route D — Multi-Panel Editable Composition (`scripts/artifact.py compose`)
-When combining separate panel SVGs (e.g., Panel A pathway + Panel B chart) into one layered editable figure with bold panel letters and collision-safe ID prefixing:
-```bash
-python3 "$SKILL_DIR/scripts/artifact.py" compose \
-  --panel A=/app/work/panel_a.svg --panel B=/app/work/panel_b.svg \
-  --cols 2 --out /app/output/figure.svg --report /app/output/compose_report.json
-```
-
----
-
-### Step 3 — Render Verified Vector PDF/PNG & Visual Audit
-
-Render EVERY final SVG via `artifact.py render` (`inkscape` -> `rsvg-convert` -> `cairosvg` -> `pymupdf`):
-```bash
-python3 "$SKILL_DIR/scripts/artifact.py" render \
-  /app/output/figure.svg /app/output/figure \
-  --dpi 300 --expect-text "KeyEntity" --report /app/output/render_report.json
-```
-**Visually inspect `/app/output/figure.png`** against the primary source one entity and interaction at a time: check activation vs. T-bar endpoints, compartment boundaries, readable non-overlapping text, gene italics, legend consistency, and units. Fix any issue in the source SVG and re-render.
-
----
-
-### Step 4 — Assemble & Verify `/app/output/result.json`
+- **Structured diagram**. Write a fresh spec following [schema](references/graph_schema.md) and [synthetic example](examples/pathway_spec.json). Bind original CSV/TSV cells when available. Never transfer example facts. This command also renders PDF and PNG.
 
 ```bash
-python3 "$SKILL_DIR/scripts/build_result.py" \
-  --case-json /input/case.json \
-  --status completed \
-  --summary "Concise factual summary of biological mechanism figure, source-grounded entities/interactions, editable SVG, and verified PDF/PNG exports." \
-  --svg /app/output/figure.svg \
-  --diagram-report /app/output/evidence_ledger.json \
-  --render-report /app/output/render_report.json \
-  --chart-report /app/output/chart_report.json \
-  --edit-report /app/output/edit_report.json \
-  --intake-json /app/work/intake_report.json \
-  --out /app/output/result.json
+python3 "$S/diagram.py" "$W/spec.json" "$O/figure.svg" --report "$O/ledger.json" --export --dpi 300
 ```
 
-*(Omit optional report flags not used in this case.)* If `/input/case.json` defines custom `output_contract` keys, write them to `/app/work/extra_fields.json` and pass `--extra-fields /app/work/extra_fields.json`. Report unavailable source files, uncertain directions, or renderer limits honestly in `--uncertainty` (and `--status partial` when a required input is absent).
+- **Complex source geometry**. Follow [SVG patterns](references/native_svg_patterns.md). Write layered native SVG with named groups, live text, paths and reusable shapes. Preserve panel order, label hierarchy and spatial meaning. Keep a companion ID-to-source ledger. Avoid flattened screenshots.
+- **Plots**. Read the actual data. Check group order, units, scale, denominator, missingness, uncertainty definition and transformations. Trace marks to rows. Adapt this example to real columns or use a custom vector chart for other encodings. See [editing and export](references/source_edits_and_charts.md).
+
+```bash
+python3 "$S/chart.py" /input/data.csv "$O/plot.svg" --report "$O/rows.json" --kind line --x time --x-type number --y response --title "Response" --xlabel "Time (s)" --ylabel "Response (mV)"
+```
+
+## Verify and deliver
+
+For multiple panels use `artifact.py compose --panel A=a.svg --panel B=b.svg --cols 2 --out page.svg --report panels.json`. After edits, composition or custom drawing, run `python3 "$S/artifact.py" render "$O/figure.svg" "$O/figure" --dpi 300 --report "$O/render.json"`. Inspect the final PNG at intended size and compare PDF to source panel by panel. Check missing glyphs, occlusion, endpoints, scales and unchanged regions. Fix and re-export from the final SVG. Report actual limits if rendering fails.
+
+Write result.json directly or use this helper for a structured diagram with integrated export.
+
+```bash
+python3 "$S/build_result.py" --case-json /input/case.json --diagram-report "$O/ledger.json" --summary "Replace with actual findings and edits" --extra-fields "$W/fields.json" --out "$O/result.json" --strict-contract
+```
+
+Supply all custom fields with real values in fields.json or omit that flag if none. For other routes supply actual --svg, --render-report, --chart-report or --edit-report as applicable. Reopen result.json and verify every required field, type, path, source, uncertainty, change record and case ID. Structural checks cannot establish scientific correctness. Mark incomplete deliverables partial and name the gap.

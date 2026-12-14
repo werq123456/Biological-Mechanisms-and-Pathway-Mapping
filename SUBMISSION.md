@@ -30,6 +30,6 @@
 
 我们在离线合成生物机制基准（`scripts/self_test.py`，基于 `examples/input_brief.md`、`examples/pathway_spec.json` 的 IL-6 / JAK-STAT3 / SOCS3 负反馈通路与 `examples/assay_data.csv`）上完成了全链路实测（正式测评分数由评测平台独立产生，此处不编造任何平台得分）：
 
-1. **多区室复杂通路纯矢量生成与零滤镜审计**：生成含细胞外液、双层质膜（跨膜受体 `IL-6R / gp130` 居中骑跨）、胞质、双虚线核膜、`p-Tyr705` 与 `Ub` 修饰角标、`STAT3 Homodimer` 双亚基复合物、斜体人类靶基因 *SOCS3*、`SOCS3 → JAK1/2` 钝头 T-bar 负反馈抑制、未证实 `MAPK / ERK` 虚线不确定支路、以及 `Expression log2FC` 发散色阶条 + `Evidence confidence` 线宽图例的完整可编辑 SVG；`filter_elements = 0`，`layout_warnings = 0`，1 页矢量 PDF 与 300 DPI PNG 文字抽取检查全通过。
+1. **多区室复杂通路纯矢量生成与零滤镜审计**：生成含细胞外液、双层质膜（跨膜受体 `IL-6R / gp130` 居中骑跨）、胞质、双虚线核膜、`p-Tyr705` 与 `Ub` 修饰角标、`STAT3 Homodimer` 双亚基复合物、斜体人类靶基因 *SOCS3*、`SOCS3 → JAK1/2` 钝头 T-bar 负反馈抑制、未证实 `MAPK / ERK` 虚线不确定支路、以及 `Expression log2FC` 发散色阶条与无测量值图例的完整可编辑 SVG；`filter_elements = 0`，`layout_warnings = 0`，1 页矢量 PDF 与 300 DPI PNG 文字抽取检查全通过。
 2. **源表数据图与 A+B 多子图矢量拼装**：`chart.py` 直接绘制 6 行 qPCR 数据与 95% CI 误差棒并绑定 `row-2`~`row-7` 精确 `svg_id`；`artifact.py compose` 将通路图（Panel A）与柱状图（Panel B）无损合并为单份分层可编辑多子图 SVG 并顺利导出高分辨率 PDF 与 PNG。
 3. **保真改图可逆校验与契约合规**：对已生成 SVG 执行 `edit-batch` 同步修改节点文本与属性，规范化 XML 回滚校验确认 `other_xml_changes = false`；`build_result.py` 对齐全部 `output_contract` 必需字段且提交包严格满足纯 UTF-8 文本、文件数与体积上限要求。
